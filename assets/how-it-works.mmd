@@ -1,0 +1,12 @@
+flowchart TB
+    app["OrcaHandy<br/>on your phone"]
+    plugin["Bambu's network plugin<br/>unmodified, in an emulator"]
+    cloud["Bambu Cloud"]
+    printer["Your printer"]
+    cam["OrcaHandy Cam<br/>on a spare phone"]
+    app --- plugin
+    plugin -- "anywhere:<br/>signed commands" --> cloud
+    cloud --> printer
+    app -- "at home:<br/>MQTT over TLS" --> printer
+    app <-. "peer to peer,<br/>encrypted" .-> cam
+    cam -. "films" .-> printer

@@ -26,11 +26,11 @@ OrcaHandy is a free, open-source Android app for Bambu Lab 3D printers. It shows
   <img src="assets/screenshots/makerworld.jpg" width="160" alt="MakerWorld's For you, in OrcaHandy's own screens">
 </p>
 
-> **Not made by Bambu Lab.** OrcaHandy is an independent hobby project. It isn't affiliated with or endorsed by Bambu Lab, and it doesn't include any of their software: see [How it works](#how-it-works).
+> **Not made by Bambu Lab.** OrcaHandy is my own hobby project. It isn't affiliated with or endorsed by Bambu Lab, and it doesn't include any of their software: see [How it works](#how-it-works).
 
 ## Download
 
-The first release is on its way. It will be on the [releases page](https://github.com/ItzSkyeYT/OrcaHandy/releases), with [Obtainium](https://github.com/ImranR98/Obtainium) for one-tap updates. F-Droid comes later.
+I'm getting the first release ready. It'll be on the [releases page](https://github.com/ItzSkyeYT/OrcaHandy/releases), and you can use [Obtainium](https://github.com/ImranR98/Obtainium) for one-tap updates. F-Droid comes later.
 
 You'll need Android 9 or newer. Bambu Cloud needs a 64-bit ARM phone (almost every phone from the last few years).
 
@@ -142,7 +142,7 @@ You'll need Android 9 or newer. Bambu Cloud needs a 64-bit ARM phone (almost eve
 
 - Sign in on Bambu's own page: OrcaHandy never sees your password
 - Access codes stored encrypted, each printer's certificate pinned
-- No ads, no analytics, no account of ours
+- No ads, no analytics, no OrcaHandy account to make
 - Material You colours, light, dark or pure black
 
 </td>
@@ -151,20 +151,12 @@ You'll need Android 9 or newer. Bambu Cloud needs a 64-bit ARM phone (almost eve
 
 ## How it works
 
-```mermaid
-flowchart LR
-    app["OrcaHandy<br/>on your phone"]
-    plugin["Bambu's network plugin<br/>unmodified, in an emulator"]
-    cloud["Bambu Cloud"]
-    printer["Your printer"]
-    cam["OrcaHandy Cam<br/>on a spare phone"]
-    app -- "at home: MQTT over TLS" --> printer
-    app --- plugin
-    plugin -- "anywhere: signed commands" --> cloud
-    cloud --> printer
-    app <-. "peer to peer, encrypted" .-> cam
-    cam -. "films" .-> printer
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/how-it-works-light.png">
+    <img src="assets/how-it-works-dark.png" width="520" alt="OrcaHandy on your phone talks to your printer directly at home (MQTT over TLS). From anywhere it goes through Bambu's network plugin, unmodified in an emulator, which signs the commands for Bambu Cloud. OrcaHandy Cam, on a spare phone, films the printer and reaches OrcaHandy peer to peer, encrypted.">
+  </picture>
+</p>
 
 **At home**, OrcaHandy talks to your printer directly, over your network with its access code (MQTT over TLS), the way OrcaSlicer's LAN mode does.
 
@@ -180,13 +172,13 @@ What OrcaHandy never does: bundle or redistribute Bambu's plugin, change it, loo
 
 - **First sign-in downloads about 21 MB** from Bambu (the plugin). It's checked before use and kept on the phone.
 - **The emulator costs some memory and battery** while you're signed in. When the app is closed it keeps watching only while one of your printers is printing.
-- **Tested on a P2S.** Other Bambu printers speak the same language and should work; the P1 and A1 cameras use a different stream that isn't supported yet.
+- **I test it on a P2S.** Other Bambu printers speak the same language and should work, but the P1 and A1 cameras use a different stream I don't support yet. If you have one, I'd love to hear how it goes.
 - **Accounts on Bambu's China servers** aren't supported yet.
-- **What else it talks to.** Signed out, OrcaHandy talks to printers on your network, to MakerWorld while its tab is open, to Bambu for its printers' message texts (once a month) and Bambu's wiki when you tap "What it means", and, for an OrcaHandy Cam away from home, to public relays that pass the connection's setup sealed with the Cam's own key. It also reads a small file on GitHub that lets the developer pause the MakerWorld features if MakerWorld ever asks. Signed in, Bambu's plugin talks to Bambu, as Bambu Studio does. Nothing else: no ads, no analytics.
+- **What else it talks to.** Signed out, OrcaHandy talks to printers on your network, to MakerWorld while its tab is open, to Bambu for its printers' message texts (once a month) and Bambu's wiki when you tap "What it means", and, for an OrcaHandy Cam away from home, to public relays that pass the connection's setup sealed with the Cam's own key. It also reads a small file on GitHub, so I can switch the MakerWorld features off for everyone if MakerWorld ever asks me to. Signed in, Bambu's plugin talks to Bambu, as Bambu Studio does. Nothing else: no ads, no analytics.
 
 ## Roadmap
 
-What's being worked on, roughly in order. `[x]` is done, `[~]` is built and being tested, `[ ]` is still to do. No dates, and plans can change. Ideas are welcome as a [GitHub issue](https://github.com/ItzSkyeYT/OrcaHandy/issues/new/choose).
+What I'm working on, roughly in order. `[x]` is done, `[~]` is built and I'm testing it, `[ ]` is still to do. No dates, and my plans can change. Got an idea? Open a [GitHub issue](https://github.com/ItzSkyeYT/OrcaHandy/issues/new/choose).
 
 <details>
 <summary><b>1.0: the first OrcaHandy</b></summary>
@@ -281,7 +273,7 @@ What's being worked on, roughly in order. `[x]` is done, `[~]` is built and bein
 
 ## Translations
 
-OrcaHandy is in English for now and is being made translatable. Translations are welcome as pull requests; see [CONTRIBUTING](.github/CONTRIBUTING.md).
+OrcaHandy is in English for now, and I'm making it translatable. If you'd like to translate it, pull requests are welcome; see [CONTRIBUTING](.github/CONTRIBUTING.md).
 
 ## Building
 
@@ -307,7 +299,7 @@ Tests: `./gradlew :core:testAndroidHostTest :app:testDebugUnitTest`.
 
 ## Contributors
 
-<p align="center">Everyone who helped build OrcaHandy. Pull requests are very welcome, and every contributor gets a line here. Thank you!</p>
+<p align="center">Everyone who helped build OrcaHandy. I'm always happy to get pull requests, and everyone who helps gets a line here. Thank you!</p>
 
 <div align="center">
 
@@ -321,9 +313,9 @@ Tests: `./gradlew :core:testAndroidHostTest :app:testDebugUnitTest`.
 
 ## Special thanks
 
-- [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer), whose way of loading Bambu's plugin and showing Bambu's sign-in page OrcaHandy follows.
-- [open-bamboo-networking](https://github.com/ClusterM/open-bamboo-networking)'s research notes, for the plugin's interface and the printer's protocols (facts only; no code was copied).
-- [QEMU](https://www.qemu.org/) and [Termux](https://github.com/termux/termux-packages), whose Android patches made the emulator build possible.
+- [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer): I load Bambu's plugin and show Bambu's sign-in page the way it does.
+- [open-bamboo-networking](https://github.com/ClusterM/open-bamboo-networking): its research notes taught me the plugin's interface and the printers' protocols (facts only, no code copied).
+- [QEMU](https://www.qemu.org/) and [Termux](https://github.com/termux/termux-packages): their Android patches made the emulator build possible.
 - [Material Icons](https://fonts.google.com/icons) (Apache License 2.0).
 
 ## Licence
