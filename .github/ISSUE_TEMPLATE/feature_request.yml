@@ -1,0 +1,75 @@
+name: Feature request
+description: Suggest something new for OrcaHandy
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Before you write one up, have a look at the
+        [roadmap in the README](https://github.com/ItzSkyeYT/OrcaHandy#roadmap): a lot is already
+        planned (camera, controls, filament tracking, widgets, files and MakerWorld), and if your
+        idea is there, a thumbs-up or a detail on an existing issue helps more than a new one.
+
+        One idea per issue, please. OrcaHandy is made on a hobby schedule, so a good idea may still
+        wait a while.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where it would live. A rough guess is fine.
+      options:
+        - "Printer list"
+        - "Printer page and controls"
+        - "Camera"
+        - "Files, printing and MakerWorld"
+        - "Filament and AMS"
+        - "Sign-in and account"
+        - "Notifications"
+        - "Widgets, tiles and outside the app"
+        - "Settings"
+        - "Something else"
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: |
+        What you're trying to do, and what gets in the way today. There is often a smaller change
+        that solves the same problem, and it's much easier to find when the problem is written down.
+      placeholder: |
+        I check on long prints from bed, and to see whether the first layer stuck I have to open
+        the app, find the printer and wait for the camera.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: The finished thing, not how to build it. Where it lives, what it looks like, what happens when you tap it.
+      placeholder: |
+        A notification after the first layer with a camera snapshot, and a Stop button right on it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Optional. Other ways round it you've thought of or tried, or another app that does it well. Screenshots and sketches are welcome; drag them straight in.
+
+  - type: input
+    id: printer
+    attributes:
+      label: Printer model
+      description: Optional. Only if the idea is about one particular printer or accessory.
+      placeholder: "P2S with AMS 2 Pro"
+
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to help?
+      description: Optional, and no pressure either way.
+      options:
+        - label: "I'd like to help build this (a pull request, testing on my printer, or design ideas)"

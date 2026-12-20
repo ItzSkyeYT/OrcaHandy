@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The copy of OrcaHandy Cam that OrcaHandy hands to a spare phone, progress pictures shared to other apps, slices shared from the Slicer tab, and problem reports. -->
+<paths>
+    <cache-path name="handover" path="handover/" />
+    <cache-path name="share" path="share/" />
+    <!-- Copies of files on a printer: its timelapses, to play them. -->
+    <cache-path name="printer" path="printer-files/" />
+    <!-- Slices shared from the Slicer tab. -->
+    <files-path name="slices" path="slicer/slices/" />
+    <!-- Models shared from the Files tab. -->
+    <files-path name="models" path="slicer/models/" />
+    <!-- Report a problem's report, shared as a text file (kept a day). -->
+    <cache-path name="reports" path="reports/" />
+</paths>

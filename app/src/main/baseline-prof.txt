@@ -1,0 +1,9 @@
+# OrcaHandy's baseline profile, so every animation is as smooth as it can be.
+# Compiled ahead of time on the phone by androidx.profileinstaller, with the Compose libraries' own profiles:
+# every screen, sheet and drawing of the app, and the pure core they show (status, filament, stats, cameras).
+HSPLdev/skye/orcahandy/app/ui/**->**(**)**
+Ldev/skye/orcahandy/app/ui/**;
+HSPLdev/skye/orcahandy/app/*->**(**)**
+Ldev/skye/orcahandy/app/*;
+HSPLdev/skye/orcahandy/core/**->**(**)**
+Ldev/skye/orcahandy/core/**;

@@ -1,0 +1,727 @@
+{
+ "vendor": "BBL",
+ "profile_version": "02.08.00.16",
+ "source": "OrcaSlicer 2.5.3 resources/profiles/BBL (the engine's own version)",
+ "machines": [
+  {
+   "name": "Bambu Lab P2S 0.4 nozzle",
+   "file": "machine/Bambu Lab P2S 0.4 nozzle.json",
+   "printer_model": "Bambu Lab P2S",
+   "nozzle_diameter": "0.4",
+   "printable_area": [
+    "0x0",
+    "256x0",
+    "256x256",
+    "0x256"
+   ],
+   "printable_height": "256",
+   "default_process": "0.20mm Standard @BBL P2S",
+   "default_filament": "Bambu PLA Basic @BBL P2S",
+   "processes": [
+    {
+     "name": "0.08mm High Quality @BBL P2S",
+     "file": "process/0.08mm High Quality @BBL P2S.json",
+     "layer_height": "0.08"
+    },
+    {
+     "name": "0.12mm High Quality @BBL P2S",
+     "file": "process/0.12mm High Quality @BBL P2S.json",
+     "layer_height": "0.12"
+    },
+    {
+     "name": "0.16mm High Quality @BBL P2S",
+     "file": "process/0.16mm High Quality @BBL P2S.json",
+     "layer_height": "0.16"
+    },
+    {
+     "name": "0.16mm Standard @BBL P2S",
+     "file": "process/0.16mm Standard @BBL P2S.json",
+     "layer_height": "0.16"
+    },
+    {
+     "name": "0.20mm High Quality @BBL P2S",
+     "file": "process/0.20mm High Quality @BBL P2S.json",
+     "layer_height": "0.2"
+    },
+    {
+     "name": "0.20mm Standard @BBL P2S",
+     "file": "process/0.20mm Standard @BBL P2S.json",
+     "layer_height": "0.2"
+    },
+    {
+     "name": "0.24mm Standard @BBL P2S",
+     "file": "process/0.24mm Standard @BBL P2S.json",
+     "layer_height": "0.24"
+    }
+   ],
+   "filaments": [
+    {
+     "name": "Bambu ABS @BBL P2S",
+     "file": "filament/Bambu ABS @BBL P2S.json",
+     "filament_id": "OFhuaUQB",
+     "bambu_id": "GFB00",
+     "type": "ABS",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu Support for ABS @BBL P2S",
+     "file": "filament/Bambu Support for ABS @BBL P2S.json",
+     "filament_id": "OFf6mfQO",
+     "bambu_id": "GFS06",
+     "type": "ABS",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu ABS-GF @BBL P2S",
+     "file": "filament/Bambu ABS-GF @BBL P2S.json",
+     "filament_id": "OFknl9Iz",
+     "bambu_id": "GFB50",
+     "type": "ABS-GF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu ASA @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu ASA @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFfBpSRI",
+     "bambu_id": "GFB01",
+     "type": "ASA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu ASA-Aero @BBL P2S",
+     "file": "filament/Bambu ASA-Aero @BBL P2S.json",
+     "filament_id": "OFXzQ4yL",
+     "bambu_id": "GFB02",
+     "type": "ASA-AERO",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu ASA-CF @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu ASA-CF @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OF0wBGNx",
+     "bambu_id": "GFB51",
+     "type": "ASA-CF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu Support For PA/PET @BBL P2S",
+     "file": "filament/Bambu Support For PA_PET @BBL P2S.json",
+     "filament_id": "OFMTK0UC",
+     "bambu_id": "GFS03",
+     "type": "PA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu Support G @BBL P2S",
+     "file": "filament/Bambu Support G @BBL P2S.json",
+     "filament_id": "OFQHiNJs",
+     "bambu_id": "GFS01",
+     "type": "PA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PA-CF @BBL P2S",
+     "file": "filament/Bambu PA-CF @BBL P2S.json",
+     "filament_id": "OFFNYwWR",
+     "bambu_id": "GFN03",
+     "type": "PA-CF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PAHT-CF @BBL P2S",
+     "file": "filament/Bambu PAHT-CF @BBL P2S.json",
+     "filament_id": "OF2VFe4J",
+     "bambu_id": "GFN04",
+     "type": "PA-CF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PA6-GF @BBL P2S",
+     "file": "filament/Bambu PA6-GF @BBL P2S.json",
+     "filament_id": "OFNk8bxk",
+     "bambu_id": "GFN08",
+     "type": "PA-GF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PA6-CF @BBL P2S",
+     "file": "filament/Bambu PA6-CF @BBL P2S.json",
+     "filament_id": "OFniMuTN",
+     "bambu_id": "GFN05",
+     "type": "PA6-CF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PC @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PC @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFKhMPeX",
+     "bambu_id": "GFC00",
+     "type": "PC",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PC FR @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PC FR @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFg57Nmc",
+     "bambu_id": "GFC01",
+     "type": "PC",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PET-CF @BBL P2S",
+     "file": "filament/Bambu PET-CF @BBL P2S.json",
+     "filament_id": "OFHa48An",
+     "bambu_id": "GFT01",
+     "type": "PET-CF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PETG Basic @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PETG Basic @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFFvzqcd",
+     "bambu_id": "GFG00",
+     "type": "PETG",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PETG HF @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PETG HF @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFovEIbw",
+     "bambu_id": "GFG02",
+     "type": "PETG",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PETG Matte @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PETG Matte @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFdyfQvU",
+     "bambu_id": "GFG03",
+     "type": "PETG",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PETG Translucent @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PETG Translucent @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFwPrlCM",
+     "bambu_id": "GFG01",
+     "type": "PETG",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PETG-CF @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PETG-CF @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFTRZ8Y4",
+     "bambu_id": "GFG50",
+     "type": "PETG-CF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Basic @BBL P2S",
+     "file": "filament/Bambu PLA Basic @BBL P2S.json",
+     "filament_id": "OFoiVqVM",
+     "bambu_id": "GFA00",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Dynamic @BBL P2S",
+     "file": "filament/Bambu PLA Dynamic @BBL P2S.json",
+     "filament_id": "OFDGigEI",
+     "bambu_id": "GFA13",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Galaxy @BBL P2S",
+     "file": "filament/Bambu PLA Galaxy @BBL P2S.json",
+     "filament_id": "OFQ3e56w",
+     "bambu_id": "GFA15",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Glow @BBL P2S",
+     "file": "filament/Bambu PLA Glow @BBL P2S.json",
+     "filament_id": "OFEkPBwx",
+     "bambu_id": "GFA12",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Lite @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PLA Lite @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFnfxTvi",
+     "bambu_id": "GFA18",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Marble @BBL P2S",
+     "file": "filament/Bambu PLA Marble @BBL P2S.json",
+     "filament_id": "OF9OlTWH",
+     "bambu_id": "GFA07",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Matte @BBL P2S",
+     "file": "filament/Bambu PLA Matte @BBL P2S.json",
+     "filament_id": "OFXIbw5D",
+     "bambu_id": "GFA01",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Metal @BBL P2S",
+     "file": "filament/Bambu PLA Metal @BBL P2S.json",
+     "filament_id": "OFrKLeE3",
+     "bambu_id": "GFA02",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Pure @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PLA Pure @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFTHDCqA",
+     "bambu_id": "GFA19",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Silk @BBL P2S",
+     "file": "filament/Bambu PLA Silk @BBL P2S.json",
+     "filament_id": "OFEGNJD4",
+     "bambu_id": "GFA05",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Silk+ @BBL P2S",
+     "file": "filament/Bambu PLA Silk_ @BBL P2S.json",
+     "filament_id": "OFUanySo",
+     "bambu_id": "GFA06",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Sparkle @BBL P2S",
+     "file": "filament/Bambu PLA Sparkle @BBL P2S.json",
+     "filament_id": "OFDxfPgH",
+     "bambu_id": "GFA08",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Tough @BBL P2S",
+     "file": "filament/Bambu PLA Tough @BBL P2S.json",
+     "filament_id": "OFaQMgRH",
+     "bambu_id": "GFA09",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Tough+ @BBL P2S",
+     "file": "filament/Bambu PLA Tough_ @BBL P2S.json",
+     "filament_id": "OF342jVN",
+     "bambu_id": "GFA10",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Translucent @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PLA Translucent @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFFbSnCD",
+     "bambu_id": "GFA17",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Wood @BBL P2S",
+     "file": "filament/Bambu PLA Wood @BBL P2S.json",
+     "filament_id": "OFMjtqTC",
+     "bambu_id": "GFA16",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu Support For PLA @BBL P2S",
+     "file": "filament/Bambu Support For PLA @BBL P2S.json",
+     "filament_id": "OFAnyRUI",
+     "bambu_id": "GFS02",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu Support For PLA/PETG @BBL P2S",
+     "file": "filament/Bambu Support For PLA_PETG @BBL P2S.json",
+     "filament_id": "OFIfnzxC",
+     "bambu_id": "GFS05",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu Support W @BBL P2S",
+     "file": "filament/Bambu Support W @BBL P2S.json",
+     "filament_id": "OFsHSVZc",
+     "bambu_id": "GFS00",
+     "type": "PLA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA Aero @BBL P2S",
+     "file": "filament/Bambu PLA Aero @BBL P2S.json",
+     "filament_id": "OFBSW57R",
+     "bambu_id": "GFA11",
+     "type": "PLA-AERO",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PLA-CF @BBL P2S 0.4 nozzle",
+     "file": "filament/Bambu PLA-CF @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OFEswT5W",
+     "bambu_id": "GFA50",
+     "type": "PLA-CF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PPA-CF @BBL P2S",
+     "file": "filament/Bambu PPA-CF @BBL P2S.json",
+     "filament_id": "OF54B0S0",
+     "bambu_id": "GFN06",
+     "type": "PPA-CF",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu PVA @BBL P2S",
+     "file": "filament/Bambu PVA @BBL P2S.json",
+     "filament_id": "OFzyIxba",
+     "bambu_id": "GFS04",
+     "type": "PVA",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu TPU 90A @BBL P2S",
+     "file": "filament/Bambu TPU 90A @BBL P2S.json",
+     "filament_id": "OFtkLO6q",
+     "bambu_id": "GFU03",
+     "type": "TPU",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu TPU 95A @BBL P2S",
+     "file": "filament/Bambu TPU 95A @BBL P2S.json",
+     "filament_id": "OFVCkX5w",
+     "bambu_id": "GFU01",
+     "type": "TPU",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu TPU 95A HF @BBL P2S",
+     "file": "filament/Bambu TPU 95A HF @BBL P2S.json",
+     "filament_id": "OFvKUnLh",
+     "bambu_id": "GFU00",
+     "type": "TPU",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Bambu TPU for AMS @BBL P2S",
+     "file": "filament/Bambu TPU for AMS @BBL P2S.json",
+     "filament_id": "OFIBbYO5",
+     "bambu_id": "GFU02",
+     "type": "TPU-AMS",
+     "vendor": "Bambu Lab",
+     "colour": ""
+    },
+    {
+     "name": "Generic ABS @BBL P2S",
+     "file": "filament/Generic ABS @BBL P2S.json",
+     "filament_id": "OFY9muEs",
+     "bambu_id": "GFB99",
+     "type": "ABS",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic ASA @BBL P2S",
+     "file": "filament/Generic ASA @BBL P2S.json",
+     "filament_id": "OFLPAxz3",
+     "bambu_id": "GFB98",
+     "type": "ASA",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic BVOH @BBL P2S",
+     "file": "filament/Generic BVOH @BBL P2S.json",
+     "filament_id": "OFo2UF2C",
+     "bambu_id": "GFS97",
+     "type": "BVOH",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic EVA @BBL P2S",
+     "file": "filament/Generic EVA @BBL P2S.json",
+     "filament_id": "OFCD8qiU",
+     "bambu_id": "GFR99",
+     "type": "EVA",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic HIPS @BBL P2S",
+     "file": "filament/Generic HIPS @BBL P2S.json",
+     "filament_id": "OFsFon5l",
+     "bambu_id": "GFS98",
+     "type": "HIPS",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PA @BBL P2S",
+     "file": "filament/Generic PA @BBL P2S.json",
+     "filament_id": "OFg8ndtj",
+     "bambu_id": "GFN99",
+     "type": "PA",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PA-CF @BBL P2S",
+     "file": "filament/Generic PA-CF @BBL P2S.json",
+     "filament_id": "OFQLcbps",
+     "bambu_id": "GFN98",
+     "type": "PA-CF",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PC @BBL P2S",
+     "file": "filament/Generic PC @BBL P2S.json",
+     "filament_id": "OFLakOUI",
+     "bambu_id": "GFC99",
+     "type": "PC",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PCTG @BBL P2S",
+     "file": "filament/Generic PCTG @BBL P2S.json",
+     "filament_id": "OFu1evlr",
+     "bambu_id": "GFG97",
+     "type": "PCTG",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PE @BBL P2S",
+     "file": "filament/Generic PE @BBL P2S.json",
+     "filament_id": "OFPklMI1",
+     "bambu_id": "GFP99",
+     "type": "PE",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PE-CF @BBL P2S",
+     "file": "filament/Generic PE-CF @BBL P2S.json",
+     "filament_id": "OFd0Fv0k",
+     "bambu_id": "GFP98",
+     "type": "PE-CF",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PETG @BBL P2S",
+     "file": "filament/Generic PETG @BBL P2S.json",
+     "filament_id": "OFYPdQJh",
+     "bambu_id": "GFG99",
+     "type": "PETG",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PETG HF @BBL P2S 0.4 nozzle",
+     "file": "filament/Generic PETG HF @BBL P2S 0.4 nozzle.json",
+     "filament_id": "OF7lOgYF",
+     "bambu_id": "GFG96",
+     "type": "PETG",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PETG-CF @BBL P2S",
+     "file": "filament/Generic PETG-CF @BBL P2S.json",
+     "filament_id": "OFoYSJKi",
+     "bambu_id": "GFG98",
+     "type": "PETG-CF",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PHA @BBL P2S",
+     "file": "filament/Generic PHA @BBL P2S.json",
+     "filament_id": "OF74KeQR",
+     "bambu_id": "GFR98",
+     "type": "PHA",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PLA @BBL P2S",
+     "file": "filament/Generic PLA @BBL P2S.json",
+     "filament_id": "OFDSrzZ8",
+     "bambu_id": "GFL99",
+     "type": "PLA",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PLA High Speed @BBL P2S",
+     "file": "filament/Generic PLA High Speed @BBL P2S.json",
+     "filament_id": "OFmpMwxS",
+     "bambu_id": "GFL95",
+     "type": "PLA",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PLA Silk @BBL P2S",
+     "file": "filament/Generic PLA Silk @BBL P2S.json",
+     "filament_id": "OFesA6rF",
+     "bambu_id": "GFL96",
+     "type": "PLA",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PLA-CF @BBL P2S",
+     "file": "filament/Generic PLA-CF @BBL P2S.json",
+     "filament_id": "OFWbdGsC",
+     "bambu_id": "GFL98",
+     "type": "PLA-CF",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PP @BBL P2S",
+     "file": "filament/Generic PP @BBL P2S.json",
+     "filament_id": "OF1UNk9P",
+     "bambu_id": "GFP97",
+     "type": "PP",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PP-CF @BBL P2S",
+     "file": "filament/Generic PP-CF @BBL P2S.json",
+     "filament_id": "OFXkm8q1",
+     "bambu_id": "GFP96",
+     "type": "PP-CF",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PP-GF @BBL P2S",
+     "file": "filament/Generic PP-GF @BBL P2S.json",
+     "filament_id": "OFsijjtH",
+     "bambu_id": "GFP95",
+     "type": "PP-GF",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PPA-CF @BBL P2S",
+     "file": "filament/Generic PPA-CF @BBL P2S.json",
+     "filament_id": "OF8tPByX",
+     "bambu_id": "GFN97",
+     "type": "PPA-CF",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PPA-GF @BBL P2S",
+     "file": "filament/Generic PPA-GF @BBL P2S.json",
+     "filament_id": "OF8Tlg47",
+     "bambu_id": "GFN96",
+     "type": "PPA-GF",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic PVA @BBL P2S",
+     "file": "filament/Generic PVA @BBL P2S.json",
+     "filament_id": "OFDvXujf",
+     "bambu_id": "GFS99",
+     "type": "PVA",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic TPU @BBL P2S",
+     "file": "filament/Generic TPU @BBL P2S.json",
+     "filament_id": "OFgbpcy9",
+     "bambu_id": "GFU99",
+     "type": "TPU",
+     "vendor": "Generic",
+     "colour": ""
+    },
+    {
+     "name": "Generic TPU for AMS @BBL P2S",
+     "file": "filament/Generic TPU for AMS @BBL P2S.json",
+     "filament_id": "OFmN2lvw",
+     "bambu_id": "GFU98",
+     "type": "TPU-AMS",
+     "vendor": "Generic",
+     "colour": ""
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+--- a/linux-user/syscall.c	2026-12-06 14:43:39.106941891 +0100
++++ b/linux-user/syscall.c	2026-12-06 14:43:39.090314777 +0100
+@@ -307,6 +307,14 @@
+ #define __NR__llseek __NR_lseek
+ #endif
+ 
++/* orca-mobile: Bionic (API 26+) already declares these; give QEMU's raw
++ * syscall wrappers their own names. _syscallN pastes __NR_##name from the
++ * unexpanded argument, so the syscall numbers are unchanged. */
++#ifdef __ANDROID__
++#define msgctl qemu_host_msgctl
++#define msgget qemu_host_msgget
++#define setdomainname qemu_host_setdomainname
++#endif
+ _syscall0(int, vhangup)
+ #ifdef __NR_msgctl
+ _syscall3(int, msgctl, int, msqid, int, cmd, struct msqid_ds *, buf)

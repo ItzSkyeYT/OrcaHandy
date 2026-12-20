@@ -1,0 +1,137 @@
+name: Bug report
+description: Something in OrcaHandy is broken
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. OrcaHandy is a personal project on a hobby schedule: every issue
+        gets read, but nothing is promised about when a fix lands.
+
+        **Never paste a real access code, serial number, IP address or token** anywhere in this
+        form, screenshots and logs included. Where one matters, write a made-up value or
+        `<serial>` instead.
+
+        A problem with Bambu Handy, Bambu's cloud or the printer's firmware belongs with Bambu Lab.
+        Not sure it's a bug? Ask in [Discussions](https://github.com/ItzSkyeYT/OrcaHandy/discussions/categories/q-a).
+
+  - type: input
+    id: version
+    attributes:
+      label: OrcaHandy version
+      description: |
+        Tap the account button at the top right of the printer list (your picture, once you're
+        signed in), then **About & settings**. It's the line that says "Version". If you built the
+        app yourself, add the commit too.
+      placeholder: "1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: phone
+    attributes:
+      label: Android version and phone
+      description: Whatever you'd say if someone asked.
+      placeholder: "Pixel 8, Android 16"
+    validations:
+      required: true
+
+  - type: input
+    id: printer
+    attributes:
+      label: Printer model and firmware
+      description: |
+        The firmware version is in the printer's own settings on its screen, or in Bambu Handy.
+        A rough version is fine. If it's a demo printer, say so.
+      placeholder: "P2S, firmware 01.01.00.00"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How the app reaches the printer
+      description: |
+        Added with its IP address, serial number and access code: local network. Showed up after
+        you signed in to your Bambu account: Bambu Cloud. The small icon on the printer's card
+        shows which.
+      options:
+        - "Local network"
+        - "Bambu Cloud"
+        - "Both"
+        - "A demo printer"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where in the app
+      description: One tap. A rough guess is fine.
+      options:
+        - "Printer list"
+        - "Printer page and controls"
+        - "Camera"
+        - "Sign-in and account"
+        - "Notifications"
+        - "Settings"
+        - "Something else, or not sure"
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw. If it used to work, say which version it last worked on.
+      placeholder: |
+        The finish time on the printer page says 00:00 for the whole print, while the progress
+        bar moves normally.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen
+      description: Optional, but it's what turns "can't reproduce" into a fix. Start from opening the app where you can.
+      placeholder: |
+        1. Start a print from Bambu Studio
+        2. Open OrcaHandy and tap the printer
+        3. Look at the finish time under the progress bar
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Optional, if it's anything more specific than "not that".
+      placeholder: The same finish time the printer's screen shows.
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        Optional. A **Copy diagnostics** button is coming to About & settings; once it's there,
+        tap it and paste the result here. Until then, leave this empty, or paste a logcat if you
+        know adb: `adb logcat --pid=$(adb shell pidof -s dev.skye.orcahandy)` captures just
+        OrcaHandy's lines. Read it before you paste, trim it to the failure, and remove anything
+        that looks like an access code, serial number, IP address or token.
+      render: text
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or a screen recording
+      description: |
+        Optional. Drag the files straight into this box. Crop or blur serial numbers, IP
+        addresses, your account name and picture, and any printer names you'd rather keep to
+        yourself. For anything that moves, a short recording beats a still.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: "I removed access codes, serial numbers, IP addresses and tokens (text, logs and screenshots)"
+          required: true
+        - label: "I searched the [existing issues](https://github.com/ItzSkyeYT/OrcaHandy/issues?q=is%3Aissue) and this isn't one of them"
+          required: true

@@ -1,0 +1,1 @@
+tar czf ../share/orcahandy-ios.tgz --exclude=build --exclude=.gradle --exclude=.kotlin gradlew gradle core/src/commonMain core/src/iosMain ios-app tools/ios-check app/src/main/java cam-core/src/main/kotlin/dev/skye/orcahandy/camcore/CamApi.kt cam-core/src/main/kotlin/dev/skye/orcahandy/camcore/CamPairing.kt

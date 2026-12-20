@@ -1,0 +1,34 @@
+# Android/Gradle output
+.gradle/
+build/
+*/build/
+.idea/
+*.iml
+local.properties
+
+# Native build output
+.cxx/
+cmake-build-*/
+*.so
+*.a
+
+# Local secrets and runtime state
+secrets/
+runtime/
+*.pem
+*.key
+*.p12
+*.jks
+obn.auth.json
+obn.state.json
+
+# OS/editor files
+.DS_Store
+*.swp
+
+# Python test bytecode
+__pycache__/
+*.py[cod]
+*.jks
+*.keystore
+keystore.properties

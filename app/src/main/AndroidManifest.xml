@@ -1,0 +1,248 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only to read OrcaHandy Cam's pairing code; no picture is kept. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Reading a spool's own NFC tag (OpenPrintTag, OpenSpool) while adding it to Your spools; phones without NFC still install. -->
+    <uses-permission android:name="android.permission.NFC" />
+    <!-- Only with Settings › MakerWorld › Paired Bluetooth devices on, after its own explanation: the paired devices' names, read on the phone. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <!-- Android 14+: told that a screenshot was taken while a MakerWorld model is open (a signal for For you), nothing of it. -->
+    <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <!-- Android 9 only, asked when you save a MakerWorld picture: writing it to Pictures/OrcaHandy (later Androids need none). -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Wi-Fi or mobile data, for the camera's auto-start setting. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Only to hear Bambu printers announce themselves on this network, while adding one. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16: the running print as a Live Update (status bar chip; Samsung's Now Bar). Issue #27. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- Keeping a running print's printer connection alive while the app is in the background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Slicing a model while the app is off screen (SliceService). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Cams' motion alerts listen again after the phone starts (#45). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only to ask, with the system's own dialog, that the print watch may start while the app is closed. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:name=".OrcaHandyApplication"
+        android:allowBackup="false"
+        android:largeHeap="true"
+        android:usesCleartextTraffic="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="${appLabel}"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.OrcaHandy">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|density|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Compose redraws for a new shape or theme by itself: turning the phone keeps the
+                 camera, the open page and everything else running instead of starting over. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The browser's last sign-in page reopens the app here (it carries nothing). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="orcahandy" android:host="signed-in" />
+            </intent-filter>
+            <!-- A 3D file opened with OrcaHandy, or shared to it: it opens in the Slicer and stays in Files. Few apps
+                 know what an STL or a 3MF is: most call it an octet-stream (just bytes), or a zip, which a 3MF is.
+                 So OrcaHandy is offered for those too, and goes by the file's name (Slicer.open). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="model/stl" />
+                <data android:mimeType="model/x.stl-binary" />
+                <data android:mimeType="model/x.stl-ascii" />
+                <data android:mimeType="application/sla" />
+                <data android:mimeType="application/vnd.ms-pki.stl" />
+                <data android:mimeType="model/3mf" />
+                <data android:mimeType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />
+                <data android:mimeType="application/x-3mf" />
+                <data android:mimeType="model/obj" />
+                <data android:mimeType="model/x.obj" />
+                <data android:mimeType="application/x-tgif" />
+                <data android:mimeType="text/x.gcode" />
+                <data android:mimeType="text/x-gcode" />
+                <data android:mimeType="application/x-gcode" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="model/stl" />
+                <data android:mimeType="model/x.stl-binary" />
+                <data android:mimeType="model/x.stl-ascii" />
+                <data android:mimeType="application/sla" />
+                <data android:mimeType="application/vnd.ms-pki.stl" />
+                <data android:mimeType="model/3mf" />
+                <data android:mimeType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />
+                <data android:mimeType="application/x-3mf" />
+                <data android:mimeType="model/obj" />
+                <data android:mimeType="model/x.obj" />
+                <data android:mimeType="application/x-tgif" />
+                <data android:mimeType="text/x.gcode" />
+                <data android:mimeType="text/x-gcode" />
+                <data android:mimeType="application/x-gcode" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="model/stl" />
+                <data android:mimeType="model/x.stl-binary" />
+                <data android:mimeType="model/x.stl-ascii" />
+                <data android:mimeType="application/sla" />
+                <data android:mimeType="application/vnd.ms-pki.stl" />
+                <data android:mimeType="model/3mf" />
+                <data android:mimeType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />
+                <data android:mimeType="application/x-3mf" />
+                <data android:mimeType="model/obj" />
+                <data android:mimeType="model/x.obj" />
+                <data android:mimeType="application/x-tgif" />
+                <data android:mimeType="text/x.gcode" />
+                <data android:mimeType="text/x-gcode" />
+                <data android:mimeType="application/x-gcode" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+            <!-- OrcaHandy Cam's pairing code, scanned with the phone's camera: opens "Add a camera", filled in. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="orcahandy-cam" android:host="pair" />
+            </intent-filter>
+            <!-- A makerworld.com model page opens on OrcaHandy's own MakerWorld screens. Not
+                 autoVerify: the domain isn't ours, so from Android 12 the user turns it on once in "Open by default"
+                 (Settings › MakerWorld has the way there); before that, Android offers OrcaHandy beside the browser. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="makerworld.com" />
+                <data android:host="www.makerworld.com" />
+                <data android:pathPrefix="/models/" />
+                <data android:pathPattern="/.*/models/.*" />
+            </intent-filter>
+            <!-- A MakerWorld link shared to OrcaHandy as text. Android can't filter shares by what
+                 the text says, so OrcaHandy shows in every text share; anything but a makerworld.com link is said so. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Slicing in the background, with a progress notification. -->
+        <service
+            android:name=".slicer.SliceService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Slicing a 3D model into a print file on the phone, which the user started and can stop from the notification." />
+        </service>
+        <service
+            android:name=".PrintWatchService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+        <!-- Listens for OrcaHandy Cams' motion alerts while any Cam has them on (#45). -->
+        <service
+            android:name=".CamAlertService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+        <!-- Keeps a camera link away from home alive while the app is off screen (CameraKeepAlive):
+             a plain service, no notification. -->
+        <service
+            android:name=".CameraKeepAliveService"
+            android:exported="false" />
+        <!-- The home screen widget (issue #27). -->
+        <receiver
+            android:name=".PrinterWidget"
+            android:exported="false"
+            android:label="Printer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_printer_info" />
+        </receiver>
+        <!-- Quick settings tiles (issue #27): the printer's light, and the running print. -->
+        <service
+            android:name=".LightTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_light"
+            android:label="Printer light"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".ProgressTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_print"
+            android:label="Print"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <!-- After an update (which ends the process) a print's watch starts again at once.
+             MY_PACKAGE_REPLACED is a protected broadcast only the system sends, to this app alone. -->
+        <receiver
+            android:name=".PrintActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".PrintWatchProbe"
+            android:exported="false" />
+        <receiver
+            android:name=".WeeklySummaryReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <!-- Shares OrcaHandy Cam's APK with a spare phone (Quick Share and the like), nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
+        <!-- Gate G4 test screen (debug builds only; finishes itself otherwise). -->
+        <activity
+            android:name=".guest.G4Activity"
+            android:exported="false" />
+    </application>
+</manifest>

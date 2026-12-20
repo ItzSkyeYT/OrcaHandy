@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Writes core/.../FilamentPresets.kt, the filament list for setting an AMS slot, from Bambu Studio's
+own system profiles (resources/profiles/BBL) at a pinned commit.
+
+Only facts are taken (names, Bambu's filament ids, materials, temperature ranges, drying advice);
+no code. Every "<name> @base" profile is one entry: Bambu's own, the generic types and the other
+brands Studio lists.
+
+  python3 -I tools/filament_presets.py CACHE_DIR [--commit SHA]
+
+CACHE_DIR keeps the downloaded JSON (untrusted data: it is only parsed, never run).
+"""
+import concurrent.futures
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+
+COMMIT = "2273faba1db5df289d62bb06884547c632bb9768"  # BambuStudio master, 9 Dec 2026
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core", "src", "main", "kotlin", "dev", "skye",
+                   "orcahandy", "core", "FilamentPresets.kt")
+
+# Bambu Studio's DevUtilBackend.cpp: drying arrays are indexed 0 AMS 2 Pro idle, 1 AMS HT idle,
+# 2 AMS 2 Pro during a print, 3 AMS HT during a print. The softening and heat-distortion arrays
+# start with the AMS 2 Pro and the AMS HT.
+N3F_IDLE, N3S_IDLE, N3F_PRINT, N3S_PRINT = 0, 1, 2, 3
+
+
+def fetch(cache, commit, sub_path):
+    local = os.path.join(cache, sub_path.replace("/", "__"))
+    if not os.path.exists(local):
+        # BBL.json sits next to the BBL folder; the profiles inside it.
+        folder = "resources/profiles/" if sub_path == "BBL.json" else "resources/profiles/BBL/"
+        url = f"https://raw.githubusercontent.com/bambulab/BambuStudio/{commit}/{folder}" + urllib.parse.quote(sub_path)
+        with urllib.request.urlopen(url, timeout=30) as response:
+            data = response.read()
+        with open(local, "wb") as f:
+            f.write(data)
+    with open(local, "rb") as f:
+        return json.loads(f.read())
+
+
+def first(value):
+    return value[0] if isinstance(value, list) and value else value
+
+
+def number(value, index=0):
+    if isinstance(value, list):
+        value = value[index] if index < len(value) else (value[0] if value else None)
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        return None
+    return int(round(n)) if n > 0 else None
+
+
+def kotlin_string(s):
+    if not re.fullmatch(r"[A-Za-z0-9 +./()&'_-]*", s):
+        raise SystemExit(f"unexpected characters in {s!r}")
+    return '"' + s + '"'
+
+
+def main():
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    cache = sys.argv[1]
+    commit = sys.argv[sys.argv.index("--commit") + 1] if "--commit" in sys.argv else COMMIT
+    os.makedirs(cache, exist_ok=True)
+    bbl = fetch(cache, commit, "BBL.json")
+    paths = {f["name"]: f["sub_path"] for f in bbl["filament_list"]}
+    bases = sorted(n for n in paths if n.endswith(" @base"))
+
+    profiles = {}
+
+    def load(name):
+        return name, fetch(cache, commit, paths[name])
+
+    def resolve_all(names):
+        todo = [n for n in names if n not in profiles]
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            for name, profile in pool.map(load, todo):
+                profiles[name] = profile
+        parents = {p.get("inherits") for p in profiles.values() if p.get("inherits")} - set(profiles)
+        if parents:
+            resolve_all(sorted(parents))
+
+    resolve_all(bases)
+
+    def merged(name):
+        profile = profiles[name]
+        parent = profile.get("inherits")
+        values = merged(parent) if parent else {}
+        values.update(profile)
+        return values
+
+    rows = []
+    for name in bases:
+        p = merged(name)
+        filament_id = p.get("filament_id")
+        kind = first(p.get("filament_type"))
+        low, high = number(p.get("nozzle_temperature_range_low")), number(p.get("nozzle_temperature_range_high"))
+        if not filament_id or not kind or not low or not high:
+            continue
+        dry_c, dry_h = p.get("filament_dev_ams_drying_temperature"), p.get("filament_dev_ams_drying_time")
+        soft, heat = p.get("filament_dev_drying_softening_temperature"), p.get("filament_dev_ams_drying_heat_distortion_temperature")
+        rows.append({
+            "name": name[: -len(" @base")],
+            "vendor": first(p.get("filament_vendor")) or "",
+            "id": filament_id,
+            "type": kind,
+            "low": low,
+            "high": high,
+            "dry": [number(dry_c, N3F_IDLE), number(dry_h, N3F_IDLE), number(dry_c, N3F_PRINT), number(dry_h, N3F_PRINT),
+                    number(dry_c, N3S_IDLE), number(dry_h, N3S_IDLE), number(dry_c, N3S_PRINT), number(dry_h, N3S_PRINT)],
+            "soft": [number(soft, 0), number(soft, 1)],
+            "heat": [number(heat, 0), number(heat, 1)],
+        })
+
+    def opt(v):
+        return "null" if v is None else str(v)
+
+    lines = [
+        "package dev.skye.orcahandy.core",
+        "",
+        "// Generated by tools/filament_presets.py from Bambu Studio's system profiles",
+        f"// (github.com/bambulab/BambuStudio, resources/profiles/BBL, commit {commit[:12]}).",
+        "// Facts only: names, Bambu's filament ids, materials, nozzle ranges and drying advice. Do not edit by hand.",
+        "",
+        "/** Bambu Studio's filament list, every \"@base\" profile ([FilamentPreset]). */",
+        "object FilamentPresets {",
+        f'    const val SOURCE_COMMIT = "{commit}"',
+        "",
+        "    val ALL: List<FilamentPreset> = listOf(",
+    ]
+    for r in rows:
+        d = r["dry"]
+        lines.append(
+            f"        FilamentPreset({kotlin_string(r['name'])}, {kotlin_string(r['vendor'])}, {kotlin_string(r['id'])}, "
+            f"{kotlin_string(r['type'])}, {r['low']}, {r['high']}, "
+            f"DryingAdvice({opt(d[0])}, {opt(d[1])}, {opt(d[2])}, {opt(d[3])}, {opt(r['soft'][0])}, {opt(r['heat'][0])}), "
+            f"DryingAdvice({opt(d[4])}, {opt(d[5])}, {opt(d[6])}, {opt(d[7])}, {opt(r['soft'][1])}, {opt(r['heat'][1])})),"
+        )
+    lines += ["    )", "}", ""]
+    with open(OUT, "w") as f:
+        f.write("\n".join(lines))
+    print(f"{len(rows)} presets written to {os.path.relpath(OUT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,44 @@
+name: Translation problem
+description: A text is wrong, awkward, untranslated or cut off in your language
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please do say if anything reads badly.** A translation that is grammatical can still be
+        the wrong word for what a button does, and a one line report is genuinely useful. You
+        don't need to know how to code or to suggest a better wording.
+
+        If you'd rather fix it yourself, a pull request that edits the strings is very welcome:
+        [CONTRIBUTING](https://github.com/ItzSkyeYT/OrcaHandy/blob/main/.github/CONTRIBUTING.md#translations)
+        says how, and translators get a line in the README's contributors table too.
+
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The language the app is showing you, and the region if it matters.
+      placeholder: "French, or Portuguese (Brazil)"
+    validations:
+      required: true
+
+  - type: input
+    id: where
+    attributes:
+      label: Where in the app
+      description: The screen, and roughly where on it. A screenshot in the next box works too.
+      placeholder: "Printer page, the button under the progress bar"
+    validations:
+      required: true
+
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong
+      description: |
+        One line is enough: what it says now and why it reads wrong. Add a better wording if you
+        have one, or drag in a screenshot.
+      placeholder: |
+        It says "Arrêter" for Pause, which means Stop. "Pause" or "Mettre en pause" would be right.
+    validations:
+      required: true

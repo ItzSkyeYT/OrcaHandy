@@ -1,0 +1,284 @@
+{
+  "protocol": "gateway-v1",
+  "notes": [
+    "Shared envelope cases for every v1 validator in this repository.",
+    "tools/test_adapter_harness.py (Python) and core GatewayEnvelopeDecoderTest (Kotlin) both run every case.",
+    "accept=false cases must be rejected with an error message containing 'reason'.",
+    "Each rejected case should have exactly one fault, so both validators report the same reason.",
+    "Cases cover the envelope only; event payload mapping is tested in Kotlin.",
+    "Never put a real serial, access code, token, or account identifier in a case."
+  ],
+  "cases": [
+    {
+      "name": "documented status_changed event",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"status_changed\",\"payload\":{\"printer_id\":\"opaque-printer-id\",\"connection\":\"CONNECTED\",\"state\":\"PRINTING\",\"job_name\":\"example\",\"progress_percent\":42,\"layer\":20,\"total_layers\":100,\"remaining_seconds\":3600,\"observed_at_epoch_ms\":0}}"
+    },
+    {
+      "name": "documented pause request",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"pause\",\"request_id\":\"local-operation-id\",\"payload\":{\"printer_id\":\"opaque-printer-id\"}}"
+    },
+    {
+      "name": "auth_changed event",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\"}}"
+    },
+    {
+      "name": "response to list_printers",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"response\",\"type\":\"list_printers\",\"request_id\":\"op-7\",\"payload\":{}}"
+    },
+    {
+      "name": "unknown envelope field is ignored",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"future_field\":\"x\",\"payload\":{\"code\":\"c\",\"message\":\"m\"}}"
+    },
+    {
+      "name": "null request_id is treated as absent",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"request_id\":null,\"payload\":{\"code\":\"c\",\"message\":\"m\"}}"
+    },
+    {
+      "name": "surrounding whitespace",
+      "accept": true,
+      "message": " \n\t{\"version\":1,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_OUT\"}}\r\n "
+    },
+    {
+      "name": "nesting at the 32-level limit",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"payload\":{\"code\":\"c\",\"message\":\"m\",\"n\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}"
+    },
+    {
+      "name": "list_files request",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"list_files\",\"request_id\":\"op-8\",\"payload\":{\"printer_id\":\"opaque-printer-id\"}}"
+    },
+    {
+      "name": "move request",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"move\",\"request_id\":\"op-11\",\"payload\":{\"printer_id\":\"opaque-printer-id\",\"axis\":\"Z\",\"millimetres\":-10}}"
+    },
+    {
+      "name": "home request",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"home\",\"request_id\":\"op-12\",\"payload\":{\"printer_id\":\"opaque-printer-id\"}}"
+    },
+    {
+      "name": "extrude request",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"extrude\",\"request_id\":\"op-13\",\"payload\":{\"printer_id\":\"opaque-printer-id\",\"millimetres\":10}}"
+    },
+    {
+      "name": "confirmed move response",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"response\",\"type\":\"move\",\"request_id\":\"op-11\",\"payload\":{\"accepted\":true,\"message\":\"Moved\",\"confirmed\":true}}"
+    },
+    {
+      "name": "status with temperatures",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"status_changed\",\"payload\":{\"printer_id\":\"opaque-printer-id\",\"connection\":\"CONNECTED\",\"state\":\"PRINTING\",\"nozzle_celsius\":219.6,\"nozzle_target_celsius\":220,\"bed_celsius\":59.9,\"bed_target_celsius\":60,\"observed_at_epoch_ms\":0}}"
+    },
+    {
+      "name": "truncated JSON",
+      "accept": false,
+      "reason": "invalid JSON",
+      "message": "{\"version\":1,\"kind\":\"event\""
+    },
+    {
+      "name": "trailing data after the object",
+      "accept": false,
+      "reason": "invalid JSON",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\"}} x"
+    },
+    {
+      "name": "raw control character in a string",
+      "accept": false,
+      "reason": "invalid JSON",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"payload\":{\"code\":\"c\",\"message\":\"a\u0001b\"}}"
+    },
+    {
+      "name": "number with a leading zero",
+      "accept": false,
+      "reason": "invalid JSON",
+      "message": "{\"version\":01,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\"}}"
+    },
+    {
+      "name": "NaN is not JSON",
+      "accept": false,
+      "reason": "non-standard number",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"payload\":{\"code\":\"c\",\"message\":\"m\",\"n\":NaN}}"
+    },
+    {
+      "name": "negative Infinity is not JSON",
+      "accept": false,
+      "reason": "non-standard number",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"payload\":{\"code\":\"c\",\"message\":\"m\",\"n\":-Infinity}}"
+    },
+    {
+      "name": "top-level array",
+      "accept": false,
+      "reason": "envelope must be a JSON object",
+      "message": "[{\"version\":1}]"
+    },
+    {
+      "name": "future version is refused before its payload is read",
+      "accept": false,
+      "reason": "unsupported protocol version",
+      "message": "{\"version\":2,\"kind\":\"event\",\"type\":\"status_changed\",\"payload\":{\"raw_gcode\":\"M105\"}}"
+    },
+    {
+      "name": "missing version",
+      "accept": false,
+      "reason": "unsupported protocol version",
+      "message": "{\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\"}}"
+    },
+    {
+      "name": "version as a string",
+      "accept": false,
+      "reason": "unsupported protocol version",
+      "message": "{\"version\":\"1\",\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\"}}"
+    },
+    {
+      "name": "version as a boolean",
+      "accept": false,
+      "reason": "unsupported protocol version",
+      "message": "{\"version\":true,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\"}}"
+    },
+    {
+      "name": "version as a float",
+      "accept": false,
+      "reason": "unsupported protocol version",
+      "message": "{\"version\":1.0,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\"}}"
+    },
+    {
+      "name": "version with an exponent",
+      "accept": false,
+      "reason": "unsupported protocol version",
+      "message": "{\"version\":1e0,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\"}}"
+    },
+    {
+      "name": "nested raw_command",
+      "accept": false,
+      "reason": "forbidden field",
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"pause\",\"payload\":{\"printer_id\":\"opaque\",\"options\":{\"raw_command\":\"publish\"}}}"
+    },
+    {
+      "name": "forbidden key matching is case-insensitive",
+      "accept": false,
+      "reason": "forbidden field",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"payload\":{\"code\":\"c\",\"message\":\"m\",\"Access_Code\":\"redacted\"}}"
+    },
+    {
+      "name": "forbidden key inside an array",
+      "accept": false,
+      "reason": "forbidden field",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"payload\":{\"code\":\"c\",\"message\":\"m\",\"items\":[{\"token\":\"redacted\"}]}}"
+    },
+    {
+      "name": "forbidden key at envelope level",
+      "accept": false,
+      "reason": "forbidden field",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"mqtt_topic\":\"device/x/request\",\"payload\":{\"code\":\"c\",\"message\":\"m\"}}"
+    },
+    {
+      "name": "unknown kind",
+      "accept": false,
+      "reason": "unsupported message kind",
+      "message": "{\"version\":1,\"kind\":\"command\",\"type\":\"pause\",\"payload\":{}}"
+    },
+    {
+      "name": "kind as an array",
+      "accept": false,
+      "reason": "unsupported message kind",
+      "message": "{\"version\":1,\"kind\":[],\"type\":\"pause\",\"payload\":{}}"
+    },
+    {
+      "name": "type as a number",
+      "accept": false,
+      "reason": "message type must be a string",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":7,\"payload\":{}}"
+    },
+    {
+      "name": "unknown event type",
+      "accept": false,
+      "reason": "unsupported event type",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"raw_command\",\"payload\":{}}"
+    },
+    {
+      "name": "unknown request type",
+      "accept": false,
+      "reason": "unsupported request type",
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"home_axes\",\"payload\":{}}"
+    },
+    {
+      "name": "unknown response type",
+      "accept": false,
+      "reason": "unsupported response type",
+      "message": "{\"version\":1,\"kind\":\"response\",\"type\":\"home_axes\",\"payload\":{}}"
+    },
+    {
+      "name": "missing payload",
+      "accept": false,
+      "reason": "payload must be a JSON object",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"auth_changed\"}"
+    },
+    {
+      "name": "payload as an array",
+      "accept": false,
+      "reason": "payload must be a JSON object",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":[]}"
+    },
+    {
+      "name": "empty request_id",
+      "accept": false,
+      "reason": "request_id must be a non-empty string",
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"pause\",\"request_id\":\"\",\"payload\":{\"printer_id\":\"opaque\"}}"
+    },
+    {
+      "name": "numeric request_id",
+      "accept": false,
+      "reason": "request_id must be a non-empty string",
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"pause\",\"request_id\":7,\"payload\":{\"printer_id\":\"opaque\"}}"
+    },
+    {
+      "name": "duplicate envelope key",
+      "accept": false,
+      "reason": "duplicate object key",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"version\":1,\"payload\":{}}"
+    },
+    {
+      "name": "duplicate payload key",
+      "accept": false,
+      "reason": "duplicate object key",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"auth_changed\",\"payload\":{\"state\":\"SIGNED_IN\",\"state\":\"SIGNED_OUT\"}}"
+    },
+    {
+      "name": "nesting one level past the limit",
+      "accept": false,
+      "reason": "nesting too deep",
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"gateway_error\",\"payload\":{\"code\":\"c\",\"message\":\"m\",\"n\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}"
+    },
+    {
+      "name": "status_changed with the filament object",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"event\",\"type\":\"status_changed\",\"payload\":{\"printer_id\":\"p\",\"connection\":\"CONNECTED\",\"state\":\"IDLE\",\"observed_at_epoch_ms\":0,\"filament\":{\"units\":[{\"id\":0,\"kind\":\"AMS_2_PRO\",\"humidity_percent\":43,\"temperature_celsius\":24.7,\"slots\":[{\"ams_id\":0,\"slot_id\":0,\"present\":true,\"type\":\"PLA\",\"name\":\"PLA Basic\",\"filament_id\":\"GFA00\",\"color\":\"000000FF\",\"remain_percent\":100,\"nozzle_min_celsius\":190,\"nozzle_max_celsius\":230,\"rfid\":true,\"weight_grams\":1000}]}],\"external\":[{\"ams_id\":255,\"slot_id\":0}],\"nozzle_has_filament\":false,\"options\":{\"read_on_insert\":true,\"auto_refill\":true}}}}"
+    },
+    {
+      "name": "load_filament request",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"load_filament\",\"request_id\":\"r1\",\"payload\":{\"printer_id\":\"p\",\"ams_id\":0,\"slot_id\":1}}"
+    },
+    {
+      "name": "set_ams_option request",
+      "accept": true,
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"set_ams_option\",\"request_id\":\"r2\",\"payload\":{\"printer_id\":\"p\",\"option\":\"auto_refill\",\"on\":false}}"
+    },
+    {
+      "name": "a raw AMS command type is not allow-listed",
+      "accept": false,
+      "reason": "unsupported request type",
+      "message": "{\"version\":1,\"kind\":\"request\",\"type\":\"ams_change_filament\",\"request_id\":\"r3\",\"payload\":{\"printer_id\":\"p\"}}"
+    }
+  ]
+}

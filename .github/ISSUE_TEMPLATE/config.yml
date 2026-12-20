@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question, or not sure it's a bug
+    url: https://github.com/ItzSkyeYT/OrcaHandy/discussions/categories/q-a
+    about: "Ask in Discussions instead. Questions are easier to answer there, other people can chip in, and the answers stay findable. Nothing gets told off for being in the wrong place."
+
+  - name: A security problem
+    url: https://github.com/ItzSkyeYT/OrcaHandy/security/policy
+    about: "Please don't put it in a public issue. The security policy says how to report it privately."

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The printer widget (issue #27). From Android 12 its colours follow the wallpaper (values-v31). -->
+<resources>
+    <string name="widget_description">A printer at a glance: what it\'s doing, and the running print\'s progress.</string>
+    <color name="widget_background">#FFF6FAFE</color>
+    <color name="widget_text">#FF171C1F</color>
+    <color name="widget_muted">#FF5A6268</color>
+    <color name="widget_accent">#FF0A7DB0</color>
+    <color name="widget_track">#260A7DB0</color>
+</resources>

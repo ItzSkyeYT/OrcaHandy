@@ -1,0 +1,119 @@
+<!doctype html>
+<!--
+  OrcaHandy Cam's own page: any browser on the network (or OrcaSlicer's custom camera source)
+  sees the camera and can change its lens, zoom, exposure and focus. Everything is on this page;
+  it talks only to the Cam that served it (Android IP Camera's control API).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrcaHandy Cam</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 14px system-ui, sans-serif; overflow: hidden; }
+  #cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+  #bar { position: fixed; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+         background: rgba(0,0,0,.45); padding: 6px; border-radius: 14px; }
+  #bar button { font: 600 13px system-ui, sans-serif; min-width: 40px; height: 34px; border: 0; border-radius: 17px;
+                background: #333; color: #eee; cursor: pointer; padding: 0 10px; }
+  #bar button.on { background: #eee; color: #111; }
+  #ev { width: 120px; accent-color: #ddd; }
+  #evText { min-width: 48px; text-align: center; }
+  #msg { position: fixed; left: 12px; bottom: 14px; color: #aaa; }
+  #ring { position: fixed; width: 64px; height: 64px; margin: -32px 0 0 -32px; box-sizing: border-box;
+          border: 2px solid #ffd54a; border-radius: 50%; opacity: 0; pointer-events: none; }
+  #ring.go { animation: ring 1.2s ease-out forwards; }
+  @keyframes ring { 0% { opacity: 1; transform: scale(1.5); } 20% { opacity: 1; transform: scale(1); }
+                    70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+</style>
+</head>
+<body>
+<img id="cam" alt="Camera">
+<div id="ring"></div>
+<div id="msg"></div>
+<div id="bar">
+  <span id="lenses"></span>
+  <button id="zout" title="Zoom out">&minus;</button>
+  <button id="zin" title="Zoom in">+</button>
+  <input id="ev" type="range" min="-10" max="10" step="1" value="0" title="Exposure">
+  <span id="evText">EV 0</span>
+  <button id="torch" title="Torch">Torch</button>
+</div>
+<script>
+const img = document.getElementById('cam'), ring = document.getElementById('ring'), msg = document.getElementById('msg');
+const ev = document.getElementById('ev'), evText = document.getElementById('evText'), lensBox = document.getElementById('lenses');
+let status = null, zoom = 1, torch = false, lastFrameAt = Date.now(), noteTimer = 0, turned = 0;
+
+function note(text) { msg.textContent = text; clearTimeout(noteTimer); noteTimer = setTimeout(() => { msg.textContent = ''; }, 2500); }
+function control(key, value) {
+  return fetch('/?' + key + '=' + encodeURIComponent(value) + '&ts=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.text() : r.text().then(t => { note(t.trim()); }))
+    .catch(() => note('The camera did not answer.'));
+}
+function connect() { img.src = '/video/mjpeg?ts=' + Date.now(); }
+img.onload = () => { lastFrameAt = Date.now(); };
+img.onerror = () => setTimeout(connect, 1500);
+
+// The picture upright, as the Cam says it sits in its mount (a phone hanging upside down showed so in OrcaSlicer).
+function turn(deg) {
+  if (deg === turned) return;
+  turned = deg;
+  const quarter = deg % 180 !== 0;
+  img.style.inset = quarter ? 'auto' : '0';
+  img.style.left = quarter ? '50%' : '';
+  img.style.top = quarter ? '50%' : '';
+  img.style.width = quarter ? '100vh' : '100%';
+  img.style.height = quarter ? '100vw' : '100%';
+  img.style.transform = quarter ? 'translate(-50%, -50%) rotate(' + deg + 'deg)' : (deg ? 'rotate(' + deg + 'deg)' : '');
+}
+
+function showStatus(s) {
+  status = s;
+  turn([90, 180, 270].includes(s.rotation) ? s.rotation : 0);
+  zoom = s.zoom || 1; torch = !!s.torch;
+  document.getElementById('torch').classList.toggle('on', torch);
+  if (document.activeElement !== ev) { ev.value = s.exposure || 0; evText.textContent = 'EV ' + (s.exposure > 0 ? '+' : '') + (s.exposure || 0); }
+  lensBox.innerHTML = '';
+  (s.lenses || []).forEach(lens => {
+    const b = document.createElement('button');
+    b.textContent = lens.label; b.title = lens.can_focus ? 'Lens ' + lens.label : 'Lens ' + lens.label + ' (fixed focus)';
+    if (lens.id === s.lens) b.classList.add('on');
+    b.onclick = () => control('camera', lens.id).then(poll);
+    lensBox.appendChild(b);
+  });
+}
+function poll() {
+  return fetch('/control/status?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(s => {
+    showStatus(s);
+    // A stream can stop without failing (Wi-Fi drops, the phone froze the app): reconnect.
+    if (Date.now() - lastFrameAt > 8000) connect();
+  }).catch(() => {});
+}
+document.getElementById('zin').onclick = () => { zoom = Math.min(zoom * 1.4, 10); control('zoom', zoom.toFixed(2)); };
+document.getElementById('zout').onclick = () => { zoom = Math.max(zoom / 1.4, 1); control('zoom', zoom.toFixed(2)); };
+document.getElementById('torch').onclick = () => { torch = !torch; control('torch', torch ? 'on' : 'off').then(poll); };
+ev.oninput = () => { evText.textContent = 'EV ' + (ev.value > 0 ? '+' : '') + ev.value; };
+ev.onchange = () => control('exposure', ev.value);
+
+// A click on the picture focuses there, with the yellow ring.
+img.addEventListener('click', e => {
+  const lens = status && (status.lenses || []).find(l => l.id === status.lens);
+  if (lens && !lens.can_focus) { note('This lens has a fixed focus.'); return; }
+  // Where in the picture as shown (turned), then where in the camera's own picture.
+  const vw = window.innerWidth, vh = window.innerHeight, quarter = turned % 180 !== 0;
+  const iw = (quarter ? img.naturalHeight : img.naturalWidth) || 4, ih = (quarter ? img.naturalWidth : img.naturalHeight) || 3;
+  const s = Math.min(vw / iw, vh / ih), dw = iw * s, dh = ih * s;
+  const u = (e.clientX - (vw - dw) / 2) / dw, v = (e.clientY - (vh - dh) / 2) / dh;
+  if (u < 0 || u > 1 || v < 0 || v > 1) return;
+  const [x, y] = turned === 90 ? [v, 1 - u] : turned === 180 ? [1 - u, 1 - v] : turned === 270 ? [1 - v, u] : [u, v];
+  control('focus_point', x.toFixed(4) + ',' + y.toFixed(4));
+  ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+  ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go');
+});
+
+connect();
+poll();
+setInterval(poll, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The simulator's entitlements, linked into the executable's __TEXT,__entitlements section (build.gradle.kts), as
+     Xcode does for simulator builds; an ad-hoc signature that carries them is killed at launch. The Keychain needs
+     an access group, which Xcode would add. "ORCAHANDY0" stands in for a team ID; a real iPhone build gets its signer's own. -->
+<plist version="1.0">
+<dict>
+    <key>application-identifier</key>
+    <string>ORCAHANDY0.dev.skye.orcahandy</string>
+    <key>keychain-access-groups</key>
+    <array>
+        <string>ORCAHANDY0.dev.skye.orcahandy</string>
+    </array>
+</dict>
+</plist>

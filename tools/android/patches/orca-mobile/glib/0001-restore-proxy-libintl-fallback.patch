@@ -1,0 +1,29 @@
+--- a/meson.build	2026-12-06 14:43:39.085678426 +0100
++++ b/meson.build	2026-12-06 14:43:39.086742450 +0100
+@@ -2316,7 +2316,7 @@
+ libintl_deps = []
+ libintl_prefix = '#include <libintl.h>'
+ libintl = dependency('intl', required: false)
+-if false
++if libintl.found() and libintl.type_name() != 'internal'
+   # libintl supports different threading APIs, which may not
+   # require additional flags, but it defaults to using pthreads if
+   # found. Meson's "threads" dependency does not allow you to
+@@ -2343,8 +2343,15 @@
+   endif
+ endif
+ 
+-libintl_deps = []
+-have_bind_textdomain_codeset = true  # proxy-libintl supports it
++if libintl.found() and libintl.type_name() != 'internal'
++  have_bind_textdomain_codeset = cc.has_function('bind_textdomain_codeset', dependencies: libintl_deps, prefix: libintl_prefix)
++else
++  # using proxy-libintl fallback
++  libintl = dependency('intl', allow_fallback: true)
++  assert(libintl.type_name() == 'internal')
++  libintl_deps = [libintl]
++  have_bind_textdomain_codeset = true  # proxy-libintl supports it
++endif
+ 
+ glib_conf.set('HAVE_BIND_TEXTDOMAIN_CODESET', have_bind_textdomain_codeset)
+ 
