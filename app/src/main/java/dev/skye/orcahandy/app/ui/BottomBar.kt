@@ -19,6 +19,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -72,8 +73,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -109,7 +112,13 @@ private val BarPadding = 8.dp
 /** How much wider the open tab is than the others, for its name. */
 // 2.5 since the sixth tab: "MakerWorld" fits, the closed tabs keep about 48 dp each on a test phone.
 private const val OPEN_WEIGHT = 2.5f
+/** On a narrower phone, or with larger text, it takes more so the name still fits (it said "MakerWo…"), up to this. */
+private const val MOST_OPEN_WEIGHT = 3.6f
 private const val SIDE_OPEN_WEIGHT = 1.3f
+
+/** The open tab's weight in a bar [length] long with [tabs] tabs, for the longest name to fit in [need] (icon and all). */
+internal fun openWeightFor(length: Float, need: Float, tabs: Int): Float =
+    if (length <= need) MOST_OPEN_WEIGHT else (need * (tabs - 1) / (length - need)).coerceIn(OPEN_WEIGHT, MOST_OPEN_WEIGHT)
 
 /** The floating bar's own height and gap, above the gesture bar. */
 val TabBarHeight: Dp = BarHeight + BarGap
@@ -179,9 +188,15 @@ fun tabBarSpace(): Dp = BarHeight + BarGap + WindowInsets.navigationBars.asPaddi
 @Composable
 fun FloatingTabBar(selected: AppTab, onSelect: (AppTab) -> Unit, modifier: Modifier = Modifier) {
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    Box(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = bottom + BarGap), contentAlignment = Alignment.Center) {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = bottom + BarGap), contentAlignment = Alignment.Center) {
+        val longest = remember(style, density) { AppTab.entries.maxOf { measurer.measure(it.label, style, maxLines = 1).size.width } }
+        // The icon, the gap to the name, and the pill's round ends (TabItem), and a little for rounding.
+        val open = with(density) { openWeightFor((minOf(maxWidth, 520.dp) - BarPadding * 2).toPx(), longest + 42.dp.toPx() + 2f, AppTab.entries.size) }
         TabStrip(
-            selected, onSelect, OPEN_WEIGHT, down = false,
+            selected, onSelect, open, down = false,
             Modifier
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
@@ -320,7 +335,7 @@ internal class TabSlide(start: Int, private val openWeight: Float) {
 
 @Composable
 private fun TabStrip(selected: AppTab, onSelect: (AppTab) -> Unit, openWeight: Float, down: Boolean, modifier: Modifier) {
-    val slide = remember { TabSlide(selected.ordinal, openWeight) }
+    val slide = remember(openWeight) { TabSlide(selected.ordinal, openWeight) }
     LaunchedEffect(selected) { slide.settle(selected.ordinal) }
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current

@@ -14,6 +14,20 @@ class TabSlideTest {
     private val last = AppTab.entries.lastIndex
 
     @Test
+    fun theOpenTabTakesMoreWhereItsNameWouldntFit() {
+        // The bar on a large phone, an ordinary one and a small one, in dp: "MakerWorld" with its icon takes 122.
+        assertEquals("as designed where it fits", 2.5f, openWeightFor(400f, 122f, 6), 0f)
+        for (length in listOf(363f, 345f, 312f)) {
+            val open = openWeightFor(length, 122f, 6)
+            assertTrue("$length", open in 2.5f..3.6f && open * length / (5 + open) >= 121.9f)
+            assertTrue("closed tabs keep room for a finger at $length", length / (5 + open) >= 37f)
+        }
+        // Huge text: it stops there, and the name is cut instead.
+        assertEquals(3.6f, openWeightFor(312f, 300f, 6), 0f)
+        assertEquals(3.6f, openWeightFor(200f, 300f, 6), 0f)
+    }
+
+    @Test
     fun theFingerTakesItFromTabToTab() {
         val slide = TabSlide(start = 0, openWeight = 2.2f)
         slide.grab()
