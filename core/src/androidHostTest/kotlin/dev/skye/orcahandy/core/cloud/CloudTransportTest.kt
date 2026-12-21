@@ -104,6 +104,9 @@ class CloudTransportTest {
         plugin.printerFiles = { null } // the camera open, for one
         val refused = runCatching { gateway.listFiles(PrinterId(CloudTransport.printerId("SERIAL0001"))) }.exceptionOrNull()
         assertEquals("Can't reach the printer's files right now.", (refused as GatewayException).message)
+        plugin.filesWhy = "Bambu is refusing right now. Try again in 9 min."
+        val why = runCatching { gateway.listFiles(PrinterId(CloudTransport.printerId("SERIAL0001"))) }.exceptionOrNull()
+        assertEquals("Bambu is refusing right now. Try again in 9 min.", (why as GatewayException).message)
     }
 
     @Test

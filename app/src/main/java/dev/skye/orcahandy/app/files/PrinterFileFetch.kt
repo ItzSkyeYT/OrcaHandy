@@ -19,7 +19,8 @@ internal object PrinterFileFetch {
      * [home] writes the file into its stream and returns the bytes written, or null for a printer the home network
      * doesn't know (one reached through the account); it throws when the printer can't be reached.
      * [tunnelSerial] is the account serial to try the tunnel with, or null when the printer isn't on the account.
-     * [tunnel] writes the file through the tunnel and returns the bytes, or null when the tunnel can't open.
+     * [tunnel] writes the file through the tunnel and returns the bytes, or null when the tunnel can't open; [why] says
+     * why it can't in a few words, which then is what's thrown ([NotNow]).
      */
     fun fetch(
         out: OutputStream,
@@ -27,9 +28,11 @@ internal object PrinterFileFetch {
         tunnelSerial: () -> String?,
         tunnel: (serial: String, OutputStream) -> Long?,
         homeDown: () -> Boolean = { false },
+        why: (serial: String) -> String? = { null },
         log: (String) -> Unit = {},
     ): Long {
         val counted = Counting(out)
+        fun notNow(serial: String?): IOException? = serial?.let(why)?.let(::NotNow)
         val tunnelFirst = homeDown()
         var tunnelError: Throwable? = null
         if (tunnelFirst) {
@@ -54,7 +57,7 @@ internal object PrinterFileFetch {
             throw homeError
         }
         if (homeError is FileServiceException) throw homeError
-        if (tunnelFirst) throw homeError ?: tunnelError ?: IOException(UNREACHABLE)
+        if (tunnelFirst) throw (if (tunnelError == null) notNow(tunnelSerial()) else null) ?: homeError ?: tunnelError ?: IOException(UNREACHABLE)
         val serial = tunnelSerial() ?: throw homeError ?: IOException(UNREACHABLE)
         val tried = runCatching { tunnel(serial, counted) }
         tried.getOrNull()?.let { bytes ->
@@ -64,8 +67,11 @@ internal object PrinterFileFetch {
         val failed = tried.exceptionOrNull()
         failed?.let { log("printer file: through Bambu Cloud failed too (${it.javaClass.simpleName})") }
         if (failed is FileServiceException) throw failed
-        throw homeError ?: failed ?: IOException(UNREACHABLE)
+        throw (if (failed == null) notNow(serial) else null) ?: homeError ?: failed ?: IOException(UNREACHABLE)
     }
+
+    /** The printer's files can't be had for now, and the message says why: it's for the screen as it is. */
+    class NotNow(message: String) : IOException(message)
 
     const val UNREACHABLE = "The printer isn't reachable."
     const val CUT_SHORT = "The download through Bambu Cloud stopped halfway."

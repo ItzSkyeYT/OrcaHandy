@@ -35,6 +35,8 @@ class FakeCloudPlugin : CloudPlugin {
 
     override fun <T> withPrinterFiles(serial: String, waitIfBusy: Boolean, block: (dev.skye.orcahandy.core.lan.TunnelFileChannel) -> T): T? =
         printerFiles(serial)?.let(block)
+    var filesWhy: String? = null
+    override fun printerFilesWhy(serial: String): String? = filesWhy
     private val listeners = CopyOnWriteArrayList<CloudPlugin.Listener>()
 
     override fun printers(): List<CloudPrinter> = printerList

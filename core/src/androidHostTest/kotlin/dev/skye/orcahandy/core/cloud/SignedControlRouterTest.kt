@@ -79,6 +79,9 @@ class SignedControlRouterTest {
         // The tunnel can't open either (the camera open, for one): the home network's problem stands.
         plugin.printerFiles = { null }
         assertEquals("No route to the printer.", runCatching { router.listFiles(lanPrinter) }.exceptionOrNull()?.message)
+        // Unless Bambu's way has a reason: that says more to someone who isn't home.
+        plugin.filesWhy = "Bambu is refusing right now. Try again in 9 min."
+        assertEquals("Bambu is refusing right now. Try again in 9 min.", runCatching { router.listFiles(lanPrinter) }.exceptionOrNull()?.message)
     }
 
     /** A reconnect announces itself in the summary; the status keeps the failure until the first report. */

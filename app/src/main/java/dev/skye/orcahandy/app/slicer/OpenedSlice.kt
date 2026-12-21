@@ -116,6 +116,7 @@ object SliceFiles {
         is GcodeTooLongException -> error.message!!
         // "Result 2": a P2S doesn't give out the files in its own history, whoever asks.
         is FileServiceException -> if (error.result == 2L) "This file can only be printed, not opened." else "The printer didn't send it. Try again."
+        is dev.skye.orcahandy.app.files.PrinterFileFetch.NotNow -> error.message!!
         is java.io.IOException -> "The printer didn't answer. Try again in a moment."
         is OutOfMemoryError -> "This print is too big to show on this phone."
         is IllegalStateException -> error.message ?: "It couldn't be read."

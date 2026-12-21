@@ -275,7 +275,7 @@ class CloudTransport(
                     listed.fold(
                         onSuccess = { files ->
                             if (files == null) {
-                                refuse(request, "Can't reach the printer's files right now.")
+                                refuse(request, plugin.printerFilesWhy(printer.serial) ?: "Can't reach the printer's files right now.")
                             } else {
                                 respond(
                                     request,

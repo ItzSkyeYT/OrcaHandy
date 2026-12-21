@@ -68,6 +68,9 @@ interface CloudPlugin {
      */
     fun <T> withPrinterFiles(serial: String, waitIfBusy: Boolean = false, block: (dev.skye.orcahandy.core.lan.TunnelFileChannel) -> T): T? = null
 
+    /** Why [withPrinterFiles] can't open right now, in a few words for the screen; null when there's nothing to add. */
+    fun printerFilesWhy(serial: String): String? = null
+
     interface Listener {
         /** Signed in or out, or the printer list changed. */
         fun onAccountChanged() {}

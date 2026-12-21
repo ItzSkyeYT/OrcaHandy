@@ -330,6 +330,7 @@ class AppContainer(context: Context) {
         },
         tunnel = { serial, sink -> cloud.withPrinterFiles(serial) { channel -> channel.download(path, { bytes -> sink.write(bytes) }) } },
         homeDown = { homeLinkDown(printerId) },
+        why = cloud::printerFilesWhy,
         log = { android.util.Log.i("Files", it) },
     )
 

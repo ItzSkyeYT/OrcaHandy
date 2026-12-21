@@ -148,4 +148,23 @@ class PrinterFileFetchTest {
         }.exceptionOrNull()
         assertEquals(PrinterFileFetch.UNREACHABLE, noTunnel?.message)
     }
+
+    /** Bambu refusing, the camera open: the reason is what the screen says, not "didn't answer". */
+    @Test
+    fun whenTheTunnelCantOpenItsReasonIsWhatsThrown() {
+        val busy = "Close the camera first: away from home it's one or the other."
+        val timeout = java.io.IOException("No route to the printer.")
+        for (away in listOf(true, false)) {
+            val error = runCatching {
+                PrinterFileFetch.fetch(ByteArrayOutputStream(), home = { throw timeout }, tunnelSerial = { "SERIAL0001" }, tunnel = { _, _ -> null }, homeDown = { away }, why = { busy })
+            }.exceptionOrNull()
+            assertEquals(busy, (error as PrinterFileFetch.NotNow).message)
+        }
+        // The tunnel opened and broke: that's no reason to wait, the errors stand.
+        val broke = java.io.IOException("cut off")
+        val error = runCatching {
+            PrinterFileFetch.fetch(ByteArrayOutputStream(), home = { null }, tunnelSerial = { "SERIAL0001" }, tunnel = { _, _ -> throw broke }, why = { busy })
+        }.exceptionOrNull()
+        assertEquals(broke, error)
+    }
 }

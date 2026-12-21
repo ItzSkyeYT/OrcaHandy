@@ -100,8 +100,10 @@ class SignedControlRouter(
             return inner.listFiles(printerId)
         } catch (home: GatewayException) {
             // Through the tunnel only when the home link is down by now (the phone just left home), never at home.
-            if (serial == null || homeDown || !homeLinkDown(printerId)) throw home
-            val files = tunnelFiles(serial) ?: throw home
+            if (serial == null || !homeLinkDown(printerId)) throw home
+            // Neither way: why Bambu's didn't open says more than the home network's timeout, for someone who isn't home.
+            val files = (if (homeDown) null else tunnelFiles(serial))
+                ?: throw plugin.printerFilesWhy(serial)?.let { why -> GatewayException(home.code, why) } ?: home
             OrcaLog.i(LogWords.PRINTER, "files: ${Redact.serial(serial)}'s list came through Bambu Cloud (the home network: ${home.message})")
             return files
         }

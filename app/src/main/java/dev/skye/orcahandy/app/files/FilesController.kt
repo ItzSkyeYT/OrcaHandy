@@ -119,7 +119,7 @@ class FilesController(
             val uri = withTransfer("Reading ${item.title} from ${item.printerName}", total = item.file.sizeBytes) { progress ->
                 provided(printerFiles.copy(item, progress)).toString()
             }
-            if (uri == null) { OrcaLog.w(TAG, "play: couldn't read ${item.title} from ${item.printerName}"); message("Couldn't read ${item.title} from ${item.printerName}") } else withContext(Dispatchers.Main) { then(uri) }
+            if (uri == null) { OrcaLog.w(TAG, "play: couldn't read ${item.title} from ${item.printerName}"); message("Couldn't read ${item.title} from ${item.printerName}${reason()}") } else withContext(Dispatchers.Main) { then(uri) }
         }
     }
 
@@ -457,7 +457,7 @@ class FilesController(
         } catch (e: Exception) {
             Log.w(TAG, text.substringBefore(' '), e)
             OrcaLog.failed(TAG, "$text (${System.currentTimeMillis() - began} ms)", e)
-            lastProblem = if (e is dev.skye.orcahandy.core.lan.FileServiceException) e.message else "The printer didn't answer."
+            lastProblem = if (e is dev.skye.orcahandy.core.lan.FileServiceException || e is PrinterFileFetch.NotNow) e.message else "The printer didn't answer."
             null
         } finally {
             _transfers.update { list -> list.filterNot { it.id == id } }
