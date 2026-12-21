@@ -314,19 +314,25 @@ class PrintersViewModel(private val container: AppContainer) : ViewModel() {
      * The printer's files. Opening the page (or turning the phone) reuses a list under 30 s old: each load
      * is a new session on the printer's file service. [force] (Reload) always asks.
      */
-    private val filesLoading = mutableSetOf<PrinterId>()
+    private val _filesReading = MutableStateFlow<Set<PrinterId>>(emptySet())
 
-    fun loadFiles(printerId: PrinterId, force: Boolean = false) {
+    /** The printers whose storage is being read now. */
+    val filesReading: StateFlow<Set<PrinterId>> = _filesReading.asStateFlow()
+
+    /** [say]: the user asked, so a failure is said too (the list from before stays on the page either way). */
+    fun loadFiles(printerId: PrinterId, force: Boolean = false, say: Boolean = false) {
         val now = System.currentTimeMillis()
         if (!force && now - (filesLoadedAt[printerId] ?: 0L) < FILES_FRESH_MS) return
         // One list at a time: a printer busy sending a file answers the next when it can.
-        if (!filesLoading.add(printerId)) return
+        if (printerId in _filesReading.value) return
+        _filesReading.update { it + printerId }
         filesLoadedAt[printerId] = now
         viewModelScope.launch {
             try {
                 repository.refreshFiles(printerId)
+                if (say) repository.snapshot().fileProblems[printerId]?.takeIf { it.isNotBlank() }?.let(::showMessage)
             } finally {
-                filesLoading -= printerId
+                _filesReading.update { it - printerId }
             }
         }
     }

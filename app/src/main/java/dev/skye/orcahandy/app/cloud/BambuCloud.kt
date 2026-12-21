@@ -777,6 +777,8 @@ class BambuCloud(
             if (!loaded.optBoolean("ok")) return null.also { OrcaLog.w(TAG, "files: Bambu's camera library didn't load (${loaded.optString("error")})") }
             cameraLoaded = true
         }
+        // As for the camera: asked before the printer's first full report through this plugin, Bambu's library hangs for 20 s.
+        if (!printerReadyForCamera(serial)) return null.also { OrcaLog.i(TAG, "files: printer ${serial.takeLast(4)} hasn't reported through Bambu Cloud") }
         val version = firmwareOf(serial) ?: return null.also { OrcaLog.i(TAG, "files: printer ${serial.takeLast(4)} didn't answer through Bambu Cloud") }
         filesAnswers.clear()
         filesEvents.clear()

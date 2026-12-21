@@ -69,6 +69,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -125,6 +126,8 @@ data class FilesPrinter(
     /** Why its storage couldn't be read, if it couldn't. */
     val problem: String?,
     val canPrint: Boolean,
+    /** Its storage is being read now (through Bambu Cloud that can take a while). */
+    val reading: Boolean = false,
 )
 
 /** Something being sent to or read from a printer, shown as a bar at the top of the tab. */
@@ -138,6 +141,8 @@ data class FilesChoice(val id: String, val title: String, val videos: List<Strin
 
 data class FilesActions(
     val onLoadPrinter: (id: String, force: Boolean) -> Unit,
+    /** The page's "Read again": as [onLoadPrinter], and it says so when it can't. */
+    val onReadAgain: (id: String) -> Unit = { onLoadPrinter(it, true) },
     val onOpenPrinter: (String) -> Unit,
     val onOpenChoice: (id: String) -> Unit,
     /** A slice on the phone (sent first) or a file on a printer: the printer's print setup. */
@@ -343,7 +348,7 @@ fun FilesScreen(
                     onSelect = { key -> selected = if (key in selected) selected - key else selected + key },
                     onOpen = { pages.removeState("file:$page"); detailKey = it.key },
                     onBack = { forward = false; page = HUB; query = "" },
-                    onRefresh = printer?.let { p -> { actions.onLoadPrinter(p.id, true) } },
+                    onRefresh = printer?.let { p -> { actions.onReadAgain(p.id) } },
                     selection = SelectionActions(
                         count = selected.size,
                         canSend = printActions.canSend && selected.any { k -> items.firstOrNull { it.key == k } is FileItem.Slice },
@@ -771,7 +776,10 @@ private fun FilesGrid(
                         if (!searching) Named("Search") { IconButton(onClick = { searchOpen = !searchOpen; if (!searchOpen) onQuery("") }) {
                             Icon(OrcaIcons.Search, contentDescription = "Search")
                         } }
-                        if (onRefresh != null) Named("Read again") { IconButton(onClick = onRefresh) { Icon(OrcaIcons.Refresh, contentDescription = "Read again") } }
+                        if (onRefresh != null) {
+                            if (printer?.reading == true) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(28.dp)) }
+                            else Named("Read again") { IconButton(onClick = onRefresh) { Icon(OrcaIcons.Refresh, contentDescription = "Read again") } }
+                        }
                         Box {
                             Named("Sort") { IconButton(onClick = { sortMenu = true }) { Icon(OrcaIcons.ListBulleted, contentDescription = "Sort") } }
                             AppMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {

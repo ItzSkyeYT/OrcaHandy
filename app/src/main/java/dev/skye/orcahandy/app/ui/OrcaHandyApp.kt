@@ -1129,6 +1129,7 @@ fun OrcaHandyApp(
                 val timelapses by filesController.timelapses.collectAsStateWithLifecycle()
                 val printerVideos by filesController.printerVideos.collectAsStateWithLifecycle()
                 val transfers by filesController.transfers.collectAsStateWithLifecycle()
+                val filesReading by viewModel.filesReading.collectAsStateWithLifecycle()
                 val choiceGroups by TimelapseChoices.groups.collectAsStateWithLifecycle()
                 LaunchedEffect(choiceGroups) { filesController.refreshTimelapses() }
                 val mine = printers.filter { it.id.value in ownIds }
@@ -1167,6 +1168,7 @@ fun OrcaHandyApp(
                             listed = printed[p.id] != null,
                             problem = repositoryState.fileProblems[p.id],
                             canPrint = p.canStartPrint,
+                            reading = p.id in filesReading,
                         )
                     },
                     choices = TimelapseChoices.asking(choiceGroups).sortedByDescending { it.createdAt }
@@ -1175,6 +1177,7 @@ fun OrcaHandyApp(
                     pictures = filesController.pictures,
                     actions = FilesActions(
                         onLoadPrinter = { id, force -> viewModel.loadFiles(PrinterId(id), force) },
+                        onReadAgain = { id -> viewModel.loadFiles(PrinterId(id), force = true, say = true) },
                         onOpenPrinter = { nav.go { copy(printer = it) } },
                         onOpenChoice = { TimelapseProgress.openChoice.value = it },
                         onPrint = { item, printerId ->
