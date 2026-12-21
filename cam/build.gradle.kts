@@ -21,8 +21,9 @@ android {
         // Spare phones are ARM, old ones 32-bit: WebRTC's native code for those only (not emulators').
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        // As the app's, which hands the Cam to the spare phone: a newer one installs over an older.
+        versionCode = 10300
+        versionName = "1.3.0"
     }
 
     buildTypes {

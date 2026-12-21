@@ -22,8 +22,9 @@ android {
         // (WebRTC) for those two only.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.1"
+        // major * 10000 + minor * 100 + patch, so every release counts up.
+        versionCode = 10300
+        versionName = "1.3.0"
 
         // -Porcahandy.applicationIdSuffix=.g3 installs a test build next to
         // any other OrcaHandy build on the phone instead of replacing it.

@@ -229,8 +229,7 @@ What I'm working on, roughly in order. `[x]` is done, `[~]` is built and I'm tes
 `[x]` Move and home the axes, only while idle and confirmed\
 `[~]` Load and unload filament, AMS slots, drawn as the printer's own screen draws them\
 `[~]` Bed levelling, vibration compensation and motor noise calibration from the phone\
-`[~]` Cooling or heating mode by hand, and the printer's own video recording on or off\
-`[ ]` Nozzle offset and flow calibrations
+`[~]` Cooling or heating mode by hand, and the printer's own video recording on or off
 
 </details>
 
@@ -240,9 +239,8 @@ What I'm working on, roughly in order. `[x]` is done, `[~]` is built and I'm tes
 `[~]` Your spools, with what's really left on each (on the shelf too, added by hand)\
 `[~]` Exact usage from the print file itself, even for prints started in OrcaSlicer or Bambu Studio\
 `[~]` Failed or cancelled prints counted by the layers actually printed (from the print's own G-code, on printers added by IP)\
-`[~]` New spools typed in, weighed on a kitchen scale, or read from their NFC tag (scanning the label: not yet)\
-`[~]` A warning before a print that won't fit the spool, and when a spool runs low\
-`[ ]` Spoolman sync, so OrcaSlicer and OrcaHandy share the same numbers
+`[~]` New spools typed in, weighed on a kitchen scale, or read from their NFC tag or their label\
+`[~]` A warning before a print that won't fit the spool, and when a spool runs low
 
 </details>
 
@@ -263,6 +261,8 @@ What I'm working on, roughly in order. `[x]` is done, `[~]` is built and I'm tes
 `[~]` Print history, from your account and the phone's own notes, with each print's timelapse\
 `[~]` Error codes explained: "What it means" opens Bambu's wiki page for the code and your printer's model\
 `[~]` Report a problem: the app's own log, copied or shared as a file\
+`[ ]` A flow calibration you can start on its own (today it runs at the start of a print), and nozzle offset calibration for two-nozzle printers\
+`[ ]` Spoolman sync, if you run a Spoolman server\
 `[ ]` Update checks, and an encrypted export to a new phone\
 `[ ]` Several Bambu accounts\
 `[ ]` Home Assistant, both ways: your switches and plugs in OrcaHandy (the printer's smart plug on its page), and OrcaHandy Cam, its motion alerts and your spools in Home Assistant\
