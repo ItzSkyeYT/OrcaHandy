@@ -682,7 +682,7 @@ class BambuCloud(
     }
 
     /** The printer saw a viewer: a live view soon after waits out its busy window, as after the camera. */
-    private fun noteFilesLeft() = prefs.edit().putLong(KEY_FILES_LEFT_AT, System.currentTimeMillis()).apply()
+    private fun noteFilesLeft() = prefs.edit().putLong(KEY_CAMERA_LEFT_AT, System.currentTimeMillis()).apply()
 
     /** When Bambu may be asked for the printer again after refusing it: the camera's schedule, for the files too. */
     private fun filesAskAt(): Long =
@@ -699,11 +699,11 @@ class BambuCloud(
     override fun printerFilesWhy(serial: String): String? {
         val now = System.currentTimeMillis()
         val refusedFor = filesAskAt() - now
-        val busyFor = cameraGoneAt() - now
+        val busyFor = printerFreeAt() - now
         return when {
             cameraInUse || runningCameraSerial != null -> "Close the camera first: away from home it's one or the other."
             refusedFor > 0 -> "Bambu is refusing right now. Try again in ${waitWords(refusedFor)}."
-            busyFor > 0 -> "The printer is still busy with its camera. Try again in ${waitWords(busyFor)}."
+            busyFor > 0 -> "The printer is still busy from before. Try again in ${waitWords(busyFor)}."
             else -> null
         }
     }
@@ -735,18 +735,20 @@ class BambuCloud(
     private class FilesTunnel(val serial: String, val generation: Int, val askedAt: Long, val channel: dev.skye.orcahandy.core.lan.TunnelFileChannel)
 
     private val filesTimer = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "orcahandy-files").apply { isDaemon = true } }
-    private val filesTunnel = KeptTunnel<FilesTunnel>(FILES_LINGER_MS, { ms, task -> filesTimer.schedule(task, ms, TimeUnit.MILLISECONDS) }, ::endFiles)
+    private val filesTunnel = KeptTunnel<FilesTunnel>({ ms, task -> filesTimer.schedule(task, ms, TimeUnit.MILLISECONDS) }, ::endFiles)
 
     /**
      * [block] with the printer's file service through Bambu's tunnel, as Bambu Studio browses a printer away from home
      * (its own timelapse reaches the phone this way too, for a printer no Cam watches). Null when it couldn't be opened:
      * signed out, the camera open (the printer serves one remote viewer), Bambu's library without the file service, a
-     * refusal ([printerFilesWhy] has it in words). Blocking: off the main thread. One at a time; the tunnel stays open
-     * for [FILES_LINGER_MS] after, for what comes next.
+     * refusal ([printerFilesWhy] has it in words). Blocking: off the main thread. One at a time. On screen (not
+     * [waitIfBusy]) the tunnel stays open for [FILES_LINGER_MS] after, for what comes next: a second visit right after
+     * the first is refused (tried 6 s after: 403, then "liveview json miss").
      */
     override fun <T> withPrinterFiles(serial: String, waitIfBusy: Boolean, block: (dev.skye.orcahandy.core.lan.TunnelFileChannel) -> T): T? {
         if (client == null || state.value.phase != Phase.SIGNED_IN) return null
         return filesTunnel.use(
+            lingerMs = if (waitIfBusy) 0L else FILES_LINGER_MS,
             good = { it.serial == serial && it.generation == generation && filesOpen && !filesStopped && !cameraInUse },
             open = { openFiles(serial, waitIfBusy) },
             // The printer's own no to one file: the tunnel is fine.
@@ -760,7 +762,7 @@ class BambuCloud(
         // The printer serves one remote viewer, and the camera's rules hold for this too: no tunnel
         // while a live view is open or lingering, none while Bambu refuses the camera, and its busy window waited out.
         filesUnavailable(serial)?.let { why -> return null.also { OrcaLog.i(TAG, "files: not asked through Bambu Cloud ($why)") } }
-        val busyFor = cameraGoneAt() - System.currentTimeMillis()
+        val busyFor = printerFreeAt() - System.currentTimeMillis()
         if (busyFor > 0 && !waitIfBusy) {
             return null.also { OrcaLog.i(TAG, "files: the printer is busy with a viewer that left for ${busyFor / 1000} s more; not waited") }
         }
@@ -834,7 +836,7 @@ class BambuCloud(
         if (filesOpen && tunnel.generation == generation) {
             filesOpen = false
             request("files_stop", timeoutMs = 15_000)
-            noteFilesLeft()
+            if (!filesStopped) noteFilesLeft() // one that ended by itself was noted then
         }
         clearFiles()
         OrcaLog.i(TAG, "files: tunnel closed after ${(System.currentTimeMillis() - tunnel.askedAt) / 1000} s ($why)")
@@ -1073,10 +1075,7 @@ class BambuCloud(
      * knows: about a minute and a half after it ended, or after its last picture when the app was closed
      * while it ran. Kept across restarts of the app.
      */
-    private fun printerFreeAt(): Long = maxOf(cameraGoneAt(), prefs.getLong(KEY_FILES_LEFT_AT, 0L) + PRINTER_BUSY_AFTER_VIEWER_MS)
-
-    /** The same after a live view only: what the files wait for (one file visit right after another isn't made to). */
-    private fun cameraGoneAt(): Long =
+    private fun printerFreeAt(): Long =
         maxOf(prefs.getLong(KEY_CAMERA_LEFT_AT, 0L), prefs.getLong(KEY_CAMERA_ALIVE_AT, 0L)) + PRINTER_BUSY_AFTER_VIEWER_MS
 
     /** Bambu wouldn't hand the printer out, for the camera or its files (the same ask): this plugin is spoilt for both, and the waits grow. */
@@ -2447,6 +2446,7 @@ class BambuCloud(
             }
             "files_started" -> filesEvents.offer("started")
             "files_stopped" -> {
+                if (filesOpen && !filesStopped) noteFilesLeft()
                 filesStopped = true
                 filesEvents.offer("stopped: " + event.optString("reason") + " " + event.optInt("code", 0))
             }
@@ -2570,8 +2570,8 @@ class BambuCloud(
         const val FILES_MEDIA_KIND = 2
         /** From asking for the file tunnel to its control stream open: the address, then the printer's answer. */
         const val FILES_OPEN_WAIT_S = 30L
-        /** The file tunnel stays open this long after its last use: long enough to look at the list and pick a file. */
-        const val FILES_LINGER_MS = 90_000L
+        /** The file tunnel stays open this long after its last use: long enough to look through the list and pick a file. */
+        const val FILES_LINGER_MS = 4 * 60_000L
         /** How long a live view waits for a file tunnel's ask under way (Bambu's address lookup takes up to 20 s). */
         const val FILES_START_WAIT_MS = 45_000L
         /** How long a signed command waits for the printer's certificate to be confirmed before going anyway. */
@@ -2596,7 +2596,6 @@ class BambuCloud(
         const val KEY_LAST_SERIALS = "last_printer_serials"
         const val KEY_CAMERA_LEFT_AT = "camera_left_at"
         const val KEY_CAMERA_ALIVE_AT = "camera_alive_at"
-        const val KEY_FILES_LEFT_AT = "files_left_at"
         /** Measured on a P2S: about a minute and a half, with a little margin. */
         const val PRINTER_BUSY_AFTER_VIEWER_MS = 95_000L
         const val ALIVE_SAVE_EVERY_MS = 5_000L

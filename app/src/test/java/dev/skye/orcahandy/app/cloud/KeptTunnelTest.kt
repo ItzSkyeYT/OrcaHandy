@@ -13,10 +13,10 @@ class KeptTunnelTest {
     private val closed = mutableListOf<String>()
     private var opened = 0
     private var can = true
-    private val kept = KeptTunnel<Tunnel>(60_000, { ms, task -> assertEquals(60_000, ms); waiting += task }, { t, why -> t.ended = true; closed += "${t.number}: $why" })
+    private val kept = KeptTunnel<Tunnel>({ ms, task -> assertEquals(60_000, ms); waiting += task }, { t, why -> t.ended = true; closed += "${t.number}: $why" })
 
-    private fun <T> use(block: (Tunnel) -> T): T? =
-        kept.use({ !it.ended }, { if (can) Tunnel(++opened) else null }, { it is IllegalStateException }, block)
+    private fun <T> use(lingerMs: Long = 60_000, block: (Tunnel) -> T): T? =
+        kept.use(lingerMs, { !it.ended }, { if (can) Tunnel(++opened) else null }, { it is IllegalStateException }, block)
 
     @Test
     fun aListAndTheFileOpenedAfterItAreOneVisit() {
@@ -27,6 +27,16 @@ class KeptTunnelTest {
         waiting.removeFirst()()
         assertEquals(listOf("1: not used for 60 s"), closed)
         assertEquals("a new one after that", 2, use { it.number })
+    }
+
+    @Test
+    fun backgroundWorkClosesItsOwnAtOnceButNotOneInUseOnScreen() {
+        assertEquals(1, use(lingerMs = 0) { it.number })
+        assertEquals(listOf("1: done"), closed)
+        assertEquals(2, use { it.number })
+        assertEquals("the screen's", 2, use(lingerMs = 0) { it.number })
+        assertEquals("still open", 1, closed.size)
+        assertEquals(2, use { it.number })
     }
 
     @Test
