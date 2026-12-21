@@ -26,6 +26,8 @@ NDK_BIN=$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin
 API=28
 DL=$OH_WORK/downloads SRC=$OH_WORK/src BLD=$OH_WORK/build-deps
 DEPS=$ORCA/deps
+# The build folder's name stays out of the libraries (assertions and log lines carry their file's path).
+MAP="-ffile-prefix-map=$OH_WORK=."
 mkdir -p "$DL" "$SRC" "$BLD" "$OH_PREFIX/.stamps"
 log() { echo "==> $*" >&2; }
 die() { echo "build_deps: $*" >&2; exit 1; }
@@ -64,7 +66,8 @@ cmake_build() {
     rm -rf "${BLD:?}/$name"
     cmake -S "$src" -B "$BLD/$name" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$OH_PREFIX" -DCMAKE_PREFIX_PATH="$OH_PREFIX" -DBUILD_SHARED_LIBS=OFF \
-        -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "$@"
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DCMAKE_C_FLAGS="$MAP" -DCMAKE_CXX_FLAGS="$MAP" "$@"
     cmake --build "$BLD/$name" -j "$JOBS"
     cmake --install "$BLD/$name"
     rm -rf "${BLD:?}/$name" "$src"
@@ -73,7 +76,7 @@ cmake_build() {
 autotools_env() {
     export CC=$NDK_BIN/aarch64-linux-android$API-clang CXX=$NDK_BIN/aarch64-linux-android$API-clang++
     export AR=$NDK_BIN/llvm-ar RANLIB=$NDK_BIN/llvm-ranlib NM=$NDK_BIN/llvm-nm STRIP=$NDK_BIN/llvm-strip
-    export CFLAGS="-O2 -DNDEBUG -fPIC -DPIC" CXXFLAGS="-O2 -DNDEBUG -fPIC -DPIC"
+    export CFLAGS="-O2 -DNDEBUG -fPIC -DPIC $MAP" CXXFLAGS="-O2 -DNDEBUG -fPIC -DPIC $MAP"
 }
 
 # ---- recipes (URLs and checksums: OrcaSlicer 2.5.3's deps/) ----------------------------------------

@@ -216,6 +216,7 @@ fun HelpScreen(
                         CreditLink("open-bamboo-networking", "https://github.com/ClusterM/open-bamboo-networking") { links.openUri(it) }
                     }
                 }
+                OpeningRow(OrcaIcons.File, "What it's built with", "Every part and its licence") { LicenceParts() }
             }
         }
     }
@@ -223,7 +224,7 @@ fun HelpScreen(
 
 /** One short point inside a topic. */
 @Composable
-private fun HelpPoint(title: String, body: String) {
+internal fun HelpPoint(title: String, body: String) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmallEmphasized)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

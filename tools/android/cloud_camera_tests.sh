@@ -17,7 +17,7 @@
 #   restart          a fresh plugin, waiting until it is signed in
 set -u
 adb=${ADB:-$HOME/Android/Sdk/platform-tools/adb}
-p=${ANDROID_SERIAL:?set ANDROID_SERIAL to the test phone's adb serial}
+p=${ANDROID_SERIAL:?set ANDROID_SERIAL to the adb serial of the test phone}
 R=dev.skye.orcahandy/dev.skye.orcahandy.app.DebugMediaReceiver
 # A lock other users of the same phone share (a file path); any file works when nobody else uses it.
 lock=${PHONE_LOCK:-${TMPDIR:-/tmp}/orcahandy-phone.lock}

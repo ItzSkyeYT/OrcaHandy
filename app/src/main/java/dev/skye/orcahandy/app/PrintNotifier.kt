@@ -226,6 +226,10 @@ class PrintNotifier(
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             builder.addAction(0, "Start next", PendingIntent.getActivity(context, requestCode + 1, startNext, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }
+        if (milestone == PrintMilestone.FINISHED) {
+            // The print's timelapses join this one once they're made (TimelapseChoices).
+            builder.addExtras(android.os.Bundle().apply { putString(dev.skye.orcahandy.app.media.TimelapseChoices.EXTRA_FINISHED_TEXT, text) })
+        }
         val notification = builder.build()
         try {
             NotificationManagerCompat.from(context).notify(requestCode, notification)

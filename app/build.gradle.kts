@@ -19,8 +19,8 @@ android {
         // 28 (Android 9): the bundled x86-64 emulator needs Bionic's iconv.
         minSdk = 28
         // Bambu's emulator only runs on arm64 phones; x86_64 for the test emulator. Native code
-        // (WebRTC) for those two only.
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        // (WebRTC) for those two only. A release is for phones: -Porcahandy.abis=arm64-v8a.
+        ndk { abiFilters += providers.gradleProperty("orcahandy.abis").orNull?.split(',') ?: listOf("arm64-v8a", "x86_64") }
         targetSdk = 36
         // major * 10000 + minor * 100 + patch, so every release counts up.
         versionCode = 10300

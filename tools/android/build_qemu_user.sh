@@ -8,7 +8,12 @@
 #
 # Output: WORK_DIR/out/qemu-x86_64, a PIE for Android API 28+ that needs only
 # the device's libc.so and libm.so (glib, pcre2, libffi and libintl are linked
-# in statically).
+# in statically). WORK_DIR's own path ends up inside it (assertions, glib's
+# folders), so a release is built in one that says nothing about the machine:
+#   bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp \
+#     --bind <folder on disk> /tmp/orcahandy-qemu --ro-bind <NDK> /tmp/ndk \
+#     --ro-bind tools /tmp/tools --setenv HOME /tmp \
+#     bash /tmp/tools/android/build_qemu_user.sh /tmp/orcahandy-qemu /tmp/ndk
 #
 # Inputs are pinned: QEMU and glib tarballs by SHA-256 (the hashes Termux's
 # recipes use), Termux's patches vendored in tools/android/patches/termux at
@@ -17,7 +22,7 @@
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
-  sed -n '2,17p' "$0" >&2
+  sed -n '2,22p' "$0" >&2
   exit 64
 fi
 

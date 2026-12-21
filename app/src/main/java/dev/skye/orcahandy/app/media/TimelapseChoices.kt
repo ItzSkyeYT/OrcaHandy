@@ -256,8 +256,9 @@ internal object TimelapseChoices {
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences("timelapse_choices", Context.MODE_PRIVATE)
 
     @SuppressLint("MissingPermission") // checked by notificationsAllowed()
-    private fun notifyReady(context: Context, group: Group) {
+    internal fun notifyReady(context: Context, group: Group) {
         if (!notificationsAllowed(context)) return
+        if (joinFinished(context, group)) return
         val channel = NotificationChannel(CHANNEL_ID, "Timelapses", NotificationManager.IMPORTANCE_LOW).apply {
             description = "A print's timelapse is ready"
         }
@@ -282,7 +283,48 @@ internal object TimelapseChoices {
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
     }
 
+    /**
+     * While the print's own "Print finished" is still showing, the timelapses join it (its text and one button, updated
+     * in place without a second alert) instead of a notification of their own. False when it isn't showing.
+     */
+    @SuppressLint("MissingPermission") // checked by notifyReady
+    private fun joinFinished(context: Context, group: Group): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        val id = group.printerId.hashCode()
+        val shown = manager.activeNotifications.firstOrNull { it.id == id && it.tag == null } ?: return false
+        val base = shown.notification.extras?.getString(EXTRA_FINISHED_TEXT) ?: return false
+        // When it was first made: joining it again and again doesn't make it any newer.
+        if (System.currentTimeMillis() - shown.notification.`when` > JOIN_WITHIN_MS) return false
+        val several = group.videos.size >= 2
+        val line = if (several) "${group.videos.size} timelapses ready: pick one." else "Its timelapse is ready."
+        val intent = if (several) openPageIntent(context, OpenRequests.TIMELAPSE_CHOICE, group.id) else openPageIntent(context, OpenRequests.TIMELAPSE, group.videos.single().uri)
+        val button = android.app.Notification.Action.Builder(
+            null as android.graphics.drawable.Icon?, if (several) PICK else WATCH,
+            PendingIntent.getActivity(context, NOTIFICATION_ID, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+        ).build()
+        val others = shown.notification.actions.orEmpty().filter { it.title?.toString() !in setOf(PICK, WATCH) }
+        val text = "$base $line"
+        val updated = android.app.Notification.Builder.recoverBuilder(context, shown.notification)
+            .setContentText(text)
+            .setStyle(android.app.Notification.BigTextStyle().bigText(text))
+            .setOnlyAlertOnce(true)
+            .setActions(*(listOf(button) + others).toTypedArray())
+            .build()
+        manager.notify(id, updated)
+        manager.cancel(NOTIFICATION_ID)
+        dev.skye.orcahandy.core.log.OrcaLog.i("OrcaTimelapse", "notification: \"Print finished\" now says \"$line\"")
+        return true
+    }
+
     private const val KEY = "groups"
+    private const val PICK = "Pick a timelapse"
+    private const val WATCH = "Watch the timelapse"
+
+    /** "Print finished" carries its own text here, so a timelapse can be added to it and counted up. */
+    internal const val EXTRA_FINISHED_TEXT = "orcahandy.finished.text"
+
+    /** After this long, "Print finished" belongs to an earlier print. */
+    private const val JOIN_WITHIN_MS = 6 * 60 * 60 * 1000L
     private const val CHANNEL_ID = "timelapses"
     private const val NOTIFICATION_ID = 7_101
 

@@ -2,8 +2,8 @@
 # Assembles a DEVELOPMENT x86-64 sysroot for running plugin-host under
 # qemu-x86_64 (gates G2 and G3). It copies this PC's own glibc, libstdc++,
 # libgcc_s and zlib, so the phone runs exactly the libraries gate G1 ran on.
-# It is not the app's final sysroot: that one is built from verified
-# distribution packages ("Sysroot plan").
+# It is not a release's sysroot: make_guest.sh builds that one from Ubuntu's
+# own verified packages.
 #
 # usage: make_dev_sysroot.sh OUT_DIR NSS_MODULE [GUEST_HOME GUEST_UID]
 #   OUT_DIR     empty folder to fill (created if missing)
@@ -56,7 +56,7 @@ if [ $# -eq 4 ]; then
 fi
 
 {
-  echo "# Development sysroot from $(uname -n) on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "# Development sysroot, $(date -u +%Y-%m-%d)"
   for lib in "${LIBS[@]}"; do
     src=$(readlink -f "$LIBDIR/$lib")
     pkg=$(pacman -Qo "$src" 2>/dev/null | awk '{print $(NF-1)"-"$NF}' || echo unknown)

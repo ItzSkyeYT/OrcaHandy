@@ -39,7 +39,7 @@ Bambu Cloud runs Bambu's own network plugin, unmodified, under an x86-64 emulato
 
 1. `tools/android/build_qemu_user.sh <work folder>` builds `qemu-x86_64` for arm64 Android (it also needs meson, ninja, pkg-config, curl and patch).
 2. `tools/test_plugin_host.sh` builds `native/plugin-host` and checks it.
-3. `tools/android/make_dev_sysroot.sh` puts together a development x86-64 sysroot.
+3. `tools/android/make_dev_sysroot.sh` puts together a development x86-64 sysroot from your own system. A release uses `tools/android/make_guest.sh` instead: Ubuntu 24.04's packages, with `plugin-host` built against them (it needs podman or docker).
 4. `tools/android/stage_emulator.sh` stages all of it into one empty folder.
 5. `./gradlew :app:assembleDebug -Porcahandy.emulatorDir=<that folder>`
 

@@ -37,8 +37,10 @@ echo "==> configuring"
 # Extra compiler flags, if any, go in as cache values (OH_CFLAGS): toolchain.cmake appends its own to them,
 # while CFLAGS in the environment would be hidden. Tried: -ffp-contract=off didn't bring the G-code
 # closer to the x86-64 engine's ("Same slice?"), so the shipped engine is built without it.
+# The build folders' names stay out of the program (its log lines carry their file's path).
+FLAGS="${OH_CFLAGS:-} -ffile-prefix-map=$OH_WORK=. -ffile-prefix-map=$ORCA=. -ffile-prefix-map=$HERE=. -ffile-prefix-map=$BUILD=."
 cmake -S "$ORCA" -B "$BUILD" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$HERE/toolchain.cmake" -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_FLAGS="${OH_CFLAGS:-}" -DCMAKE_CXX_FLAGS="${OH_CFLAGS:-}" \
+    -DCMAKE_C_FLAGS="$FLAGS" -DCMAKE_CXX_FLAGS="$FLAGS" \
     -DCMAKE_PREFIX_PATH="$OH_PREFIX" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DORCAHANDY_ENGINE=ON -DORCAHANDY_DIR="$HERE" \
     -DSLIC3R_GUI=OFF -DSLIC3R_CAD=ON -DSLIC3R_STATIC=ON -DSLIC3R_PCH=OFF -DSLIC3R_ENC_CHECK=OFF -DBUILD_TESTS=OFF \

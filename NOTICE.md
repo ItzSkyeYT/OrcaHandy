@@ -31,9 +31,27 @@ Bambu's own servers onto that user's phone and runs it unmodified. The plugin
 is Bambu Lab's software under Bambu Lab's terms. OrcaHandy is not affiliated
 with or endorsed by Bambu Lab; "Bambu Lab" and "Bambu Handy" are their names.
 
-Icons include path data from Material Icons (Apache License 2.0). The x86-64
-emulator is QEMU (GPL-2.0), built with patches from Termux (see
-`tools/android/patches/`).
+Icons include path data from Material Icons (Apache License 2.0).
+
+## What a release's APK carries
+
+Besides OrcaHandy's own code, an APK from the Releases page has these parts. The
+app shows their licence texts: Help and about, "What it's built with"
+(`app/src/main/assets/licences`).
+
+| Part | What it is | Licence |
+| --- | --- | --- |
+| `liborcahandy_slicer.so` | OrcaSlicer 2.5.3's slicing engine (tag `v2.5.3`) with `native/slicer/android/orcaslicer-2.5.3-android-engine.patch`. Its libraries, with their versions, addresses and checksums, are in `native/slicer/android/build_deps.sh` | AGPL-3.0; each library its own |
+| `libengine_malloc.so` | oneTBB 2021.5's allocator | Apache-2.0 |
+| `libqemu_x86_64.so` | QEMU 11.1.4, with GLib 2.90.2, PCRE2 10.46, libffi 3.5.2 and proxy-libintl 0.5, and the patches in `tools/android/patches/` (Termux's, and two of OrcaHandy's) | GPL-2.0; GLib and proxy-libintl LGPL; PCRE2 BSD; libffi MIT |
+| `guest.zip`, `sysroot/` | Ubuntu 24.04's own packages, unmodified: glibc 2.39, GCC 14.2's libstdc++ and libgcc, zlib 1.3, the CA certificates. `sysroot/MANIFEST.txt` has the exact versions | LGPL-2.1 or later; GPL-3.0 with GCC's runtime exception; Zlib; MPL-2.0 |
+| `guest.zip`, `plugin-host` | This repository's `native/plugin-host` | GPL-3.0, as OrcaHandy |
+| `guest.zip`, `cert/` | OrcaSlicer's `resources/cert` | AGPL-3.0 |
+| App libraries | AndroidX, Compose, Kotlin and its coroutines, OkHttp, ZXing; WebRTC in Stream's build | Apache-2.0; WebRTC BSD-3-Clause |
+| Google ML Kit | Text recognition, for reading a spool's label on the phone | Google's ML Kit terms; not free software |
+
+The sources of QEMU, GLib and its parts, glibc, GCC's libraries and zlib, exactly
+as used, are attached to each release beside the APK.
 
 The empty-spool weights by brand (`core/.../stats/SpoolBrands.kt`) come from
 SpoolmanDB (https://github.com/Donkie/SpoolmanDB), MIT License, Copyright (c)
