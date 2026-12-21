@@ -1001,6 +1001,9 @@ internal class CamPipeline(
         return listOfNotNull(main.info.id, widest?.info?.id).sortedByDescending { it == chosen?.info?.id }
     }
 
+    /** The lens chosen to watch with (another one may be taking a timelapse's picture just now). */
+    fun chosenLens(): String? = chosen?.info?.id
+
     /** "wide", "normal" or "zoom": what a lens is, for naming its timelapse. */
     fun lensKind(id: String): String? = lenses.firstOrNull { it.info.id == id }?.info?.relativeZoom?.let { relative ->
         when {

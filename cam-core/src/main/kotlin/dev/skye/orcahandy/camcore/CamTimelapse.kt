@@ -137,16 +137,29 @@ class CamTimelapseStore(
      * printer to make it (19 Dec).
      */
     private val printerVideo: ((from: Long, to: Long, output: File) -> String?)? = null,
+    /**
+     * The lens someone is watching the live picture through right now, or null when nobody is. A picture with another
+     * lens takes theirs away for about two seconds.
+     */
+    private val watchedLens: () -> String? = { null },
 ) : CamTimelapse {
     private val lock = Any()
+    @Volatile private var othersTakenAt = 0L
 
     override fun frame(job: String): Boolean = take(job, multi = false, lens = null)
 
     override fun frames(job: String): Boolean {
         val lenses = timelapseLenses()
         if (lenses.size < 2) return frame(job)
+        // The layers of a small print are seconds long: with a picture from each lens at every one of them, whoever was
+        // watching saw the lens change all the time. While someone watches, theirs is only left now and then.
+        val watched = watchedLens()
+        val others = watched == null || clock() - othersTakenAt >= OTHERS_WHILE_WATCHED_MS
+        val now = if (others) lenses else lenses.filter { it == watched }
+        if (now.isEmpty()) return true // watched through another lens: this layer goes by
         var any = false
-        for (lens in lenses) if (take(job, multi = true, lens = lens)) any = true
+        for (lens in now) if (take(job, multi = true, lens = lens)) any = true
+        if (others) othersTakenAt = clock()
         return any
     }
 
@@ -461,6 +474,8 @@ class CamTimelapseStore(
         /** At 30 frames a second, two minutes of video: as OrcaHandy's own timelapses. */
         const val MAX_PICTURES = 3_600
 
+        /** While someone watches the live picture, the timelapse's other lens gets a picture this often at most. */
+        const val OTHERS_WHILE_WATCHED_MS = 120_000L
         /** Pictures with this many lenses at most ([frames]): the cap on pictures grows with them. */
         const val MAX_LENSES = 2
 

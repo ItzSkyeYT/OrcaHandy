@@ -35,6 +35,7 @@ class CamTimelapseTest {
     private var lens: String? = null
     private var timelapseLenses = emptyList<String>()
     private val askedLenses = mutableListOf<String>()
+    private var watched: String? = null
 
     private val store = CamTimelapseStore(
         root,
@@ -51,6 +52,7 @@ class CamTimelapseTest {
         freeBytes = { free },
         clock = { now },
         worker = Inline,
+        watchedLens = { watched },
     )
 
     @After
@@ -324,6 +326,32 @@ class CamTimelapseTest {
         assertEquals(21, CamTimelapseFrames.frameRate(64)) // 3 s; it was 12 a second over 5 s
         assertEquals(30, CamTimelapseFrames.frameRate(106)) // 3.5 s
         assertEquals(30, CamTimelapseFrames.frameRate(423)) // 14 s
+    }
+
+    @Test
+    fun whileSomeoneWatchesTheirLensStaysAndTheOtherComesEveryTwoMinutes() {
+        // A small print, a layer every 5 s: a lens change at each of them made the live picture flip all the time.
+        timelapseLenses = listOf("2", "0") // the one watched with first
+        watched = "2"
+        repeat(25) { assertTrue(store.frames("small-1")); now += 5_000 }
+        assertEquals("every layer with the lens watched", 25, askedLenses.count { it == "2" })
+        assertEquals("at the start and two minutes later", 2, askedLenses.count { it == "0" })
+        // Nobody watching any more: both at every layer again.
+        watched = null
+        askedLenses.clear()
+        repeat(3) { assertTrue(store.frames("small-1")); now += 5_000 }
+        assertEquals(listOf("2", "0", "2", "0", "2", "0"), askedLenses)
+        // Watched through a lens the timelapse doesn't use: not left either, and that's no failure.
+        watched = "0@3.0"
+        askedLenses.clear()
+        assertTrue(store.frames("small-1"))
+        assertEquals(emptyList<String>(), askedLenses)
+        now += 120_000
+        assertTrue(store.frames("small-1"))
+        assertEquals(listOf("2", "0"), askedLenses)
+        // Both videos are made, the watched lens's the main one.
+        assertTrue(store.finish("small-1"))
+        assertEquals(listOf("2", "0"), store.status().single().videos.map { it.lens })
     }
 
     @Test

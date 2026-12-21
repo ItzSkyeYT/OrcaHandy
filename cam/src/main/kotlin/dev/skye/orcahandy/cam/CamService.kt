@@ -141,6 +141,7 @@ class CamService : Service() {
             timelapseLenses = { pipeline.timelapseLenses() },
             lensLabel = { lens -> if (lens == printerLens) "printer" else pipeline.lensKind(lens) },
             printerVideo = { from, to, output -> CamPrinterVideo.fetch(printerConfig(), from, to, output) },
+            watchedLens = { if (watched()) pipeline.chosenLens() else null },
         ).also { it.resumeUnfinished() }
         // The printer it films, watched here: the timelapse from the first layer, the main phone or not.
         pipeline.traceLog = java.io.File(filesDir, "timelapse-moments.log")
